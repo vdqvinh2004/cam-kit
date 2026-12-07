@@ -1,0 +1,406 @@
+{
+  "sourceLanguage": "en",
+  "version": "1.0",
+  "strings": {
+    "%@ %@ is the newest published version.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ là phiên bản mới nhất đã công bố."
+          }
+        }
+      }
+    },
+    "%@ Click Update to download, check and install it. %@ restarts when the install is done.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Bấm Cập nhật để tải về, kiểm tra và cài đặt. %@ khởi động lại khi cài xong."
+          }
+        }
+      }
+    },
+    "%@ Download it from the releases page and replace the app.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ Hãy tải về từ trang bản phát hành và thay app."
+          }
+        }
+      }
+    },
+    "%@ can’t replace the app in its folder. Download the release from the releases page instead.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ không thay được app trong thư mục của nó. Hãy tải bản phát hành từ trang bản phát hành."
+          }
+        }
+      }
+    },
+    "%@ downloads the release from GitHub, checks its checksum and its signature, replaces the app and starts the new version. Your settings are kept. If a check fails, nothing is changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ tải bản phát hành từ GitHub, kiểm tra checksum và chữ ký, thay app và khởi động phiên bản mới. Cài đặt của bạn được giữ nguyên. Nếu kiểm tra thất bại, không có gì bị thay đổi."
+          }
+        }
+      }
+    },
+    "%@ restarts with the new version.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ khởi động lại với phiên bản mới."
+          }
+        }
+      }
+    },
+    "%@ stayed open, so the update did not start. Check for updates and click Update again.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ vẫn mở nên bản cập nhật chưa bắt đầu. Hãy kiểm tra cập nhật và bấm Cập nhật lần nữa."
+          }
+        }
+      }
+    },
+    "Ask GitHub for the newest published release. Nothing is downloaded or installed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hỏi GitHub về bản phát hành mới nhất đã công bố. Không tải hay cài đặt gì."
+          }
+        }
+      }
+    },
+    "Ask GitHub for the newest release": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hỏi GitHub về bản phát hành mới nhất"
+          }
+        }
+      }
+    },
+    "Asking GitHub for the newest release. Nothing is downloaded or installed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang hỏi GitHub về bản phát hành mới nhất. Chưa tải hay cài đặt gì."
+          }
+        }
+      }
+    },
+    "Cancel": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hủy"
+          }
+        }
+      }
+    },
+    "Check for Updates": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra cập nhật"
+          }
+        }
+      }
+    },
+    "Checking for updates…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kiểm tra cập nhật…"
+          }
+        }
+      }
+    },
+    "Checking update information…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang kiểm tra thông tin cập nhật…"
+          }
+        }
+      }
+    },
+    "Couldn’t check for updates": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không kiểm tra được cập nhật"
+          }
+        }
+      }
+    },
+    "Couldn’t install the update": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không cài được bản cập nhật"
+          }
+        }
+      }
+    },
+    "Downloading and checking the update…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải và kiểm tra bản cập nhật…"
+          }
+        }
+      }
+    },
+    "Downloading the release from GitHub. %@ checks it before it replaces the app.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang tải bản phát hành từ GitHub. %@ kiểm tra trước khi thay app."
+          }
+        }
+      }
+    },
+    "Downloads the release, checks it, then replaces %@ and restarts": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tải bản phát hành, kiểm tra, rồi thay %@ và khởi động lại"
+          }
+        }
+      }
+    },
+    "Install %@ %@?": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài %@ %@?"
+          }
+        }
+      }
+    },
+    "Install and Restart": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt và khởi động lại"
+          }
+        }
+      }
+    },
+    "Installing and restarting…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang cài đặt và khởi động lại…"
+          }
+        }
+      }
+    },
+    "Installing the update…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang cài bản cập nhật…"
+          }
+        }
+      }
+    },
+    "Installing waits until this clears.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Việc cài đặt chờ cho đến khi việc này xong."
+          }
+        }
+      }
+    },
+    "Network unavailable": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có mạng"
+          }
+        }
+      }
+    },
+    "No published release was found. This doesn’t confirm that your version is the latest.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không tìm thấy bản phát hành nào được công bố. Điều này không xác nhận phiên bản của bạn là mới nhất."
+          }
+        }
+      }
+    },
+    "Open Releases": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trang phát hành"
+          }
+        }
+      }
+    },
+    "Opens the project's GitHub releases page in your browser": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở trang bản phát hành GitHub của dự án trong trình duyệt"
+          }
+        }
+      }
+    },
+    "Preparing the update…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đang chuẩn bị bản cập nhật…"
+          }
+        }
+      }
+    },
+    "Ready to check": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sẵn sàng kiểm tra"
+          }
+        }
+      }
+    },
+    "Reconnect to the internet, then try again. Your installed version hasn’t changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy kết nối lại internet rồi thử lại. Phiên bản đã cài của bạn không đổi."
+          }
+        }
+      }
+    },
+    "The check didn’t complete. Your installed version hasn’t changed. Try again later.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Việc kiểm tra chưa hoàn tất. Phiên bản đã cài của bạn không đổi. Hãy thử lại sau."
+          }
+        }
+      }
+    },
+    "The download didn’t match its published checksum. Nothing was changed.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản tải về không khớp với checksum đã công bố. Không có gì bị thay đổi."
+          }
+        }
+      }
+    },
+    "The update was not installed, and the app was not changed. Try again later, or download the release from the releases page.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bản cập nhật chưa được cài và app không đổi. Hãy thử lại sau, hoặc tải bản phát hành từ trang bản phát hành."
+          }
+        }
+      }
+    },
+    "Update available": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có bản cập nhật"
+          }
+        }
+      }
+    },
+    "Update check deferred": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã hoãn kiểm tra cập nhật"
+          }
+        }
+      }
+    },
+    "Update to %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật lên %@"
+          }
+        }
+      }
+    },
+    "Updates unavailable": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không có cập nhật"
+          }
+        }
+      }
+    },
+    "Version %@ is available; you have %@.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Có phiên bản %@; bạn đang dùng %@."
+          }
+        }
+      }
+    },
+    "You’re up to date": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bạn đang dùng bản mới nhất"
+          }
+        }
+      }
+    }
+  }
+}

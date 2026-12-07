@@ -1,0 +1,207 @@
+import Foundation
+import Testing
+@testable import CamKit
+
+private let identity = CamAppIdentity(name: "cam-face", bundleName: "CamFace.app", bundleIdentifier: "local.camface.app",
+                                      repository: "owner/cam-face", assetPrefix: "CamFace", folderName: "cam-face")
+
+/// Canned `codesign` answers: whether the signature verifies, and the designated requirement it names.
+private struct CodesignFake: CamCommandRunning {
+    let verifies: Bool
+    let requirement: String
+    func run(_ executable: String, _ arguments: [String]) -> (status: Int32, output: String) {
+        if arguments.contains("--verify") { return (verifies ? 0 : 1, "") }
+        return (0, requirement)
+    }
+}
+
+@Suite("Release identity, versions and package checks")
+struct ReleaseTests {
+    private let leaf = String(repeating: "f", count: 40)
+
+    private func requirement(leaf: String? = nil, identifier: String = "local.camface.app") -> String {
+        "designated => identifier \"\(identifier)\" and certificate leaf = H\"\(leaf ?? self.leaf)\""
+    }
+
+    private func fixtureApp(identifier: String = "local.camface.app", version: String = "1.1.0") throws -> URL {
+        let app = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+            .appendingPathComponent("CamFace.app", isDirectory: true)
+        let contents = app.appendingPathComponent("Contents", isDirectory: true)
+        try FileManager.default.createDirectory(at: contents, withIntermediateDirectories: true)
+        let info: [String: Any] = ["CFBundleIdentifier": identifier, "CFBundleShortVersionString": version]
+        try PropertyListSerialization.data(fromPropertyList: info, format: .xml, options: 0)
+            .write(to: contents.appendingPathComponent("Info.plist"))
+        return app
+    }
+
+    @Test func identityNamesItsGitHubPlacesAndReleaseFiles() {
+        #expect(identity.releasesAPI.absoluteString == "https://api.github.com/repos/owner/cam-face/releases?per_page=5")
+        #expect(identity.releasesPage.absoluteString == "https://github.com/owner/cam-face/releases")
+        #expect(identity.zipName(version: "1.1.0") == "CamFace-1.1.0-macos-arm64.zip")
+    }
+
+    @Test func versionsCompareByNumberAndRefuseSuffixes() {
+        #expect(ReleaseVersion("v1.10.0")! > ReleaseVersion("1.9.9")!)
+        #expect(ReleaseVersion("1.2")! == ReleaseVersion("1.2.0")!)
+        #expect(ReleaseVersion("1.2.0-beta") == nil)
+        #expect(ReleaseVersion("1") == nil)
+    }
+
+    @Test func theChecksumFileMustNameTheZipAndHoldSixtyFourLowercaseHexDigits() {
+        let digest = String(repeating: "a", count: 64)
+        #expect(UpdatePackage.expectedDigest(checksumFile: "\(digest)  z.zip\n", zipName: "z.zip") == digest)
+        #expect(UpdatePackage.expectedDigest(checksumFile: "\(digest)  other.zip\n", zipName: "z.zip") == nil)
+        #expect(UpdatePackage.expectedDigest(checksumFile: "\(String(repeating: "A", count: 64))  z.zip", zipName: "z.zip") == nil)
+        #expect(UpdatePackage.expectedDigest(checksumFile: digest, zipName: "z.zip") == nil)
+    }
+
+    @Test func theLeafCertificateIsReadOnlyFromACertificateRequirement() {
+        #expect(CodeSignature.leaf(inDesignatedRequirement: requirement()) == leaf)
+        #expect(CodeSignature.leaf(inDesignatedRequirement: "designated => cdhash H\"\(String(repeating: "a", count: 40))\"") == nil)
+    }
+
+    @Test func eachBundleCheckFailsOnItsOwn() throws {
+        let app = try fixtureApp()
+        let ok = CodesignFake(verifies: true, requirement: requirement())
+        #expect(UpdatePackage.verifyBundle(app, identifier: identity.bundleIdentifier, pinnedLeaf: leaf, version: "1.1.0", runner: ok) == nil)
+        #expect(UpdatePackage.verifyBundle(app.appendingPathComponent("x"), identifier: identity.bundleIdentifier, pinnedLeaf: leaf,
+                                           version: "1.1.0", runner: ok) == .bundleMissing)
+        #expect(UpdatePackage.verifyBundle(app, identifier: identity.bundleIdentifier, pinnedLeaf: leaf, version: "1.1.0",
+                                           runner: CodesignFake(verifies: false, requirement: requirement())) == .signatureInvalid)
+        #expect(UpdatePackage.verifyBundle(app, identifier: identity.bundleIdentifier, pinnedLeaf: leaf, version: "1.1.0",
+                                           runner: CodesignFake(verifies: true, requirement: requirement(leaf: String(repeating: "e", count: 40)))) == .signerMismatch)
+        #expect(UpdatePackage.verifyBundle(app, identifier: identity.bundleIdentifier, pinnedLeaf: leaf, version: "1.1.0",
+                                           runner: CodesignFake(verifies: true, requirement: requirement(identifier: "other"))) == .identifierMismatch)
+        #expect(UpdatePackage.verifyBundle(app, identifier: identity.bundleIdentifier, pinnedLeaf: leaf, version: "1.2.0", runner: ok) == .versionMismatch)
+    }
+}
+
+@Suite("GitHub release feed")
+struct FeedTests {
+    private func body(_ releases: [[String: Any]]) -> Data { try! JSONSerialization.data(withJSONObject: releases) }
+    private func asset(_ name: String, host: String = "github.com") -> [String: Any] {
+        ["name": name, "browser_download_url": "https://\(host)/owner/cam-face/releases/download/v1.1.0/\(name)"]
+    }
+
+    @Test func aNewerTaggedReleaseIsOfferedWithItsAssets() {
+        let current = ReleaseVersion("1.0.0")!
+        let zip = "CamFace-1.1.0-macos-arm64.zip"
+        let outcome = GitHubReleaseFeed.outcome(status: 200, body: body([
+            ["tag_name": "v9.0.0", "draft": true],
+            ["tag_name": "v1.1.0", "assets": [asset(zip), asset(zip + ".sha256")]],
+        ]), current: current, identity: identity)
+        guard case .available(let version, let assets) = outcome else { Issue.record("\(outcome)"); return }
+        #expect(version == "1.1.0")
+        #expect(assets?.zipURL.lastPathComponent == zip)
+    }
+
+    @Test func assetsOffGitHubOrWithoutAChecksumAreNotInstallable() {
+        let zip = "CamFace-1.1.0-macos-arm64.zip"
+        #expect(GitHubReleaseFeed.assets(of: ["assets": [asset(zip)]], version: "1.1.0", identity: identity) == nil)
+        #expect(GitHubReleaseFeed.assets(of: ["assets": [asset(zip, host: "evil.example"), asset(zip + ".sha256")]],
+                                         version: "1.1.0", identity: identity) == nil)
+    }
+
+    @Test func sameVersionIsCurrentAndMissingReleasesAreReported() {
+        let current = ReleaseVersion("1.1.0")!
+        #expect(GitHubReleaseFeed.outcome(status: 200, body: body([["tag_name": "v1.1.0"]]), current: current, identity: identity) == .current)
+        #expect(GitHubReleaseFeed.outcome(status: 404, body: Data(), current: current, identity: identity) == .noCompatibleUpdate)
+        #expect(GitHubReleaseFeed.outcome(status: 500, body: Data(), current: current, identity: identity) == .failed)
+    }
+}
+
+@MainActor private final class FixedFeed: UpdateProbeDriver {
+    var outcome: UpdateProbeOutcome
+    init(_ outcome: UpdateProbeOutcome) { self.outcome = outcome }
+    func checkInformation(completion: @escaping @MainActor (UpdateProbeOutcome) -> Void) throws { completion(outcome) }
+}
+
+@MainActor private final class RecordingInstaller: UpdateInstalling {
+    var installs: [String] = []
+    var canInstall = true
+    func install(_ assets: UpdateAssets, version: String, current: ReleaseVersion,
+                 completion: @escaping @MainActor (UpdateInstallOutcome) -> Void) {
+        installs.append(version); completion(.launched(0))
+    }
+}
+
+private final class MemoryPreferences: CamPreferences {
+    var values: [String: Any] = [:]
+    func bool(forKey key: String) -> Bool { values[key] as? Bool ?? false }
+    func object(forKey key: String) -> Any? { values[key] }
+    func set(_ value: Any?, forKey key: String) { values[key] = value }
+}
+
+@MainActor private final class SafetyBox { var value: UpdateSafety; init(_ v: UpdateSafety = UpdateSafety()) { value = v } }
+
+@Suite("Update controller") @MainActor
+struct ControllerTests {
+    private let assets = UpdateAssets(zipURL: URL(string: "https://github.com/a.zip")!, checksumURL: URL(string: "https://github.com/a.zip.sha256")!)
+
+    @Test func anAvailableReleaseInstallsOnlyWhenNothingHoldsIt() {
+        let safety = SafetyBox()
+        let installer = RecordingInstaller()
+        let preferences = MemoryPreferences()
+        let controller = UpdateController(identity: identity, safety: { safety.value }, makeDriver: { FixedFeed(.available("1.1.0", self.assets)) },
+                                          installer: installer, defaults: preferences, currentVersion: "1.0.0")
+        safety.value.installBlocker = "scanning"
+        controller.check()
+        #expect(controller.snapshot.phase == .available && controller.snapshot.waiting && controller.snapshot.reason == "scanning")
+        #expect(!controller.canInstall)
+        controller.installAvailable()
+        #expect(installer.installs.isEmpty)
+        safety.value.installBlocker = nil
+        controller.refreshSafety()
+        #expect(controller.snapshot.reason == "updateAvailable" && !controller.snapshot.waiting && controller.canInstall)
+        safety.value.needsConsent = true
+        controller.installAvailable(consented: false)
+        #expect(installer.installs.isEmpty)
+        controller.installAvailable(consented: true)
+        #expect(installer.installs == ["1.1.0"] && controller.snapshot.phase == .installing)
+        #expect(preferences.values["CamFaceLastUpdateRequest"] is Date)
+    }
+
+    @Test func aCheckBlockerDefersTheCheckUntilItClears() {
+        let safety = SafetyBox(UpdateSafety(checkBlocker: "recoveryRequired"))
+        let controller = UpdateController(identity: identity, safety: { safety.value }, makeDriver: { FixedFeed(.current) },
+                                          defaults: MemoryPreferences(), currentVersion: "1.0.0")
+        controller.check()
+        #expect(controller.snapshot.phase == .deferred && controller.snapshot.reason == "recoveryRequired")
+        safety.value.checkBlocker = nil
+        controller.refreshSafety()
+        #expect(controller.snapshot.phase == .current)
+    }
+
+    @Test func automaticChecksUseTheAppsOwnPreferenceKey() {
+        let preferences = MemoryPreferences()
+        let controller = UpdateController(identity: identity, safety: { UpdateSafety() }, makeDriver: { FixedFeed(.current) },
+                                          defaults: preferences, currentVersion: "1.0.0")
+        controller.setAutomaticChecks(true)
+        #expect(preferences.values["CamFaceAutomaticUpdateChecks"] as? Bool == true)
+        controller.setAutomaticChecks(false)
+    }
+
+    @Test func anOldSnapshotWithoutWaitingStillDecodes() throws {
+        let old = Data(#"{"phase":"available","reason":"updateAvailable","version":"1.1.0"}"#.utf8)
+        let snapshot = try JSONDecoder().decode(UpdateSnapshot.self, from: old)
+        #expect(snapshot.version == "1.1.0" && !snapshot.waiting)
+    }
+}
+
+@Suite("Language")
+struct LanguageTests {
+    @Test func everyKitTextHasAVietnameseValueAndEnglishIsTheKey() throws {
+        let vi = try #require(CamLanguage.vietnameseBundle(of: .module))
+        let path = try #require(vi.path(forResource: "Localizable", ofType: "strings"))
+        let table = try #require(NSDictionary(contentsOfFile: path) as? [String: String])
+        #expect(table.count >= 40)
+        #expect(CamLanguage.text("Check for Updates", bundle: .module, vietnamese: true) == "Kiểm tra cập nhật")
+        #expect(CamLanguage.text("Check for Updates", bundle: .module, vietnamese: false) == "Check for Updates")
+        CamLanguage.$override.withValue(true) { #expect(kitTextf("Update to %@", "1.1.0") == "Cập nhật lên 1.1.0") }
+    }
+
+    @Test func theChoiceResolvesToALanguage() {
+        #expect(CamLanguage.resolve(.vietnamese))
+        #expect(!CamLanguage.resolve(.english))
+    }
+}
