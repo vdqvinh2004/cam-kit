@@ -159,8 +159,8 @@ public struct UpdateSafety: Equatable, Sendable {
     }
 
     /// At most one request per 24 hours, counted from the last request of any kind. A blocker waits; the next hourly
-    /// tick tries again.
-    func runScheduledCheckIfDue() {
+    /// tick tries again. The hourly timer calls it; public so an app's tests can drive it with a fake clock.
+    public func runScheduledCheckIfDue() {
         guard automaticChecks, !inFlight else { return }
         if let last = defaults.object(forKey: lastRequestKey) as? Date, now().timeIntervalSince(last) < Self.automaticInterval {
             return
@@ -169,7 +169,7 @@ public struct UpdateSafety: Equatable, Sendable {
         startRequest()
     }
 
-    var isScheduled: Bool { timer != nil }
+    public var isScheduled: Bool { timer != nil }
 
     private func scheduleTimer() {
         let timer = Timer.scheduledTimer(withTimeInterval: 60 * 60, repeats: true) { [weak self] _ in

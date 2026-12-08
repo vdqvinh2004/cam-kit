@@ -75,7 +75,7 @@ public enum UpdateProbeOutcome: Equatable, Sendable {
         return UpdateAssets(zipURL: zip, checksumURL: checksum)
     }
 
-    nonisolated static func isOffline(_ error: URLError) -> Bool {
+    nonisolated public static func isOffline(_ error: URLError) -> Bool {
         [.notConnectedToInternet, .networkConnectionLost, .cannotFindHost, .cannotConnectToHost, .timedOut,
          .dnsLookupFailed].contains(error.code)
     }

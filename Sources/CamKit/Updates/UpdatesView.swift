@@ -55,9 +55,9 @@ public struct CamUpdatesView: View {
     private var availableVersion: String { snapshot.version ?? "" }
     private var isBusy: Bool { [.checking, .preparing, .installing].contains(snapshot.phase) }
     /// A release is known, but a blocker holds its install. Update stays visible, disabled, with the reason.
-    var isWaitingToInstall: Bool { snapshot.phase == .available && snapshot.waiting }
+    public var isWaitingToInstall: Bool { snapshot.phase == .available && snapshot.waiting }
     /// Update is shown when the install can run now, or when it only waits for a blocker to clear.
-    var showsUpdateButton: Bool { snapshot.phase == .available && (canInstall || isWaitingToInstall) }
+    public var showsUpdateButton: Bool { snapshot.phase == .available && (canInstall || isWaitingToInstall) }
     private var ids: String { identity.assetPrefix.lowercased() + ".updates" }
 
     public var body: some View {
@@ -163,7 +163,7 @@ public struct CamUpdatesView: View {
         }
     }
 
-    var title: String {
+    public var title: String {
         switch snapshot.phase {
         case .unavailable: kitText("Updates unavailable")
         case .ready: kitText("Ready to check")
@@ -179,7 +179,7 @@ public struct CamUpdatesView: View {
     }
 
     /// The body text: one or two sentences the user can act on, for every state.
-    var detail: String {
+    public var detail: String {
         snapshot.phase == .available ? availableDetail : checkDetail
     }
 
