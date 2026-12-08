@@ -34,6 +34,8 @@ struct ReleaseTests {
         return app
     }
 
+    // The next three tests pin the release-format contract (DESIGN.md › Release format is a contract): installed apps
+    // keep the CamKit they shipped with, so changing an expectation here breaks their updates.
     @Test func identityNamesItsGitHubPlacesAndReleaseFiles() {
         #expect(identity.releasesAPI.absoluteString == "https://api.github.com/repos/owner/cam-face/releases?per_page=5")
         #expect(identity.releasesPage.absoluteString == "https://github.com/owner/cam-face/releases")
