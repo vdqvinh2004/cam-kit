@@ -2,10 +2,11 @@
 
 What every Cam Group app shares, the way Apple's apps share AppKit and SwiftUI: design components, one language switch,
 the About panel, and updates from GitHub releases. Used by [CamLid](https://github.com/vdqvinh2004/cam-lid) and
-cam-face. The rules are in [DESIGN.md](DESIGN.md).
+[cam-face](https://github.com/vdqvinh2004/cam-face). The rules are in [DESIGN.md](DESIGN.md): CamLid is the reference
+look, and a new app follows its checklist. `scripts/check-app.sh App.app` checks a built app.
 
 ```swift
-.package(url: "https://github.com/vdqvinh2004/cam-kit", from: "0.1.0")
+.package(url: "https://github.com/vdqvinh2004/cam-kit", from: "0.2.0")
 ```
 
 ```swift
