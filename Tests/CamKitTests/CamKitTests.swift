@@ -1,4 +1,5 @@
 import Foundation
+import SwiftUI
 import Testing
 @testable import CamKit
 
@@ -196,14 +197,54 @@ struct LanguageTests {
         let vi = try #require(CamLanguage.vietnameseBundle(of: .module))
         let path = try #require(vi.path(forResource: "Localizable", ofType: "strings"))
         let table = try #require(NSDictionary(contentsOfFile: path) as? [String: String])
-        #expect(table.count >= 40)
+        #expect(table.count >= 50)
         #expect(CamLanguage.text("Check for Updates", bundle: .module, vietnamese: true) == "Kiểm tra cập nhật")
         #expect(CamLanguage.text("Check for Updates", bundle: .module, vietnamese: false) == "Check for Updates")
-        CamLanguage.$override.withValue(true) { #expect(kitTextf("Update to %@", "1.1.0") == "Cập nhật lên 1.1.0") }
+        CamLanguage.$override.withValue(true) {
+            #expect(kitTextf("Update to %@", "1.1.0") == "Cập nhật lên 1.1.0")
+            #expect(kitTextf("Quit %@", "cam-face") == "Thoát cam-face")
+        }
     }
 
     @Test func theChoiceResolvesToALanguage() {
         #expect(CamLanguage.resolve(.vietnamese))
         #expect(!CamLanguage.resolve(.english))
+    }
+}
+
+@Suite("Shared app structure")
+struct SharedStructureTests {
+    /// Every `kitText` and `kitTextf` key in CamKit's sources has a Vietnamese value, so no shared view shows English
+    /// in Vietnamese.
+    @Test func everyKitLiteralIsInTheCatalogue() throws {
+        let vi = try #require(CamLanguage.vietnameseBundle(of: .module))
+        let path = try #require(vi.path(forResource: "Localizable", ofType: "strings"))
+        let table = try #require(NSDictionary(contentsOfFile: path) as? [String: String])
+        let sources = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../Sources/CamKit")
+        let files = try #require(FileManager.default.enumerator(at: sources, includingPropertiesForKeys: nil))
+        let literal = try NSRegularExpression(pattern: #"kitTextf?\("((?:[^"\\]|\\.)*)""#)
+        var keys = Set<String>()
+        for case let file as URL in files where file.pathExtension == "swift" {
+            let text = try String(contentsOf: file, encoding: .utf8)
+            for match in literal.matches(in: text, range: NSRange(text.startIndex..., in: text)) {
+                keys.insert((text as NSString).substring(with: match.range(at: 1)).replacingOccurrences(of: "\\\"", with: "\""))
+            }
+        }
+        keys.remove("key")   // the helpers' own parameter name
+        #expect(keys.count > 40)
+        #expect(keys.subtracting(table.keys).isEmpty, "missing Vietnamese: \(keys.subtracting(table.keys).sorted())")
+    }
+
+    /// The window title and the toolbar selection follow the pane, and an unknown saved pane falls back to the first.
+    @Test @MainActor func theSettingsWindowFollowsThePane() {
+        let panes = [CamSettingsWindow.Pane(id: "general", symbol: "gearshape") { "General" },
+                     CamSettingsWindow.Pane(id: "updates", symbol: "arrow.down.circle") { "Updates" }]
+        let settings = CamSettingsWindow(name: "CamKitTests", panes: panes, selected: "gone") { Text($0) }
+        #expect(settings.selectedID == "general" && settings.window.title == "General")
+        settings.select("updates")
+        #expect(settings.selectedID == "updates" && settings.window.title == "Updates")
+        #expect(settings.window.toolbar?.selectedItemIdentifier?.rawValue == "updates")
+        #expect(settings.window.toolbarStyle == .preference && settings.window.contentMinSize == CamSettings.minimumSize)
+        settings.window.close()
     }
 }

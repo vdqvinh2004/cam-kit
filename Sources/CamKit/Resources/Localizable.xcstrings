@@ -62,12 +62,52 @@
         }
       }
     },
+    "%@ settings": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt %@"
+          }
+        }
+      }
+    },
     "%@ stayed open, so the update did not start. Check for updates and click Update again.": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "%@ vẫn mở nên bản cập nhật chưa bắt đầu. Hãy kiểm tra cập nhật và bấm Cập nhật lần nữa."
+          }
+        }
+      }
+    },
+    "Activity": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoạt động"
+          }
+        }
+      }
+    },
+    "App": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ứng dụng"
+          }
+        }
+      }
+    },
+    "Applies right away. System follows the macOS language.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Áp dụng ngay. Theo hệ thống nghĩa là theo ngôn ngữ của macOS."
           }
         }
       }
@@ -88,6 +128,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hỏi GitHub về bản phát hành mới nhất"
+          }
+        }
+      }
+    },
+    "Ask GitHub once a day whether a newer release exists": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hỏi GitHub mỗi ngày xem có bản phát hành mới hơn không"
           }
         }
       }
@@ -122,6 +172,16 @@
         }
       }
     },
+    "Check for new releases once a day": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra bản phát hành mới mỗi ngày"
+          }
+        }
+      }
+    },
     "Checking for updates…": {
       "localizations": {
         "vi": {
@@ -138,6 +198,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Đang kiểm tra thông tin cập nhật…"
+          }
+        }
+      }
+    },
+    "Checks ask GitHub only when you click Check for Updates, or once a day if the daily check is on. They send no account, no cookies and no system profile. Downloads start only when you click Update.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chỉ hỏi GitHub khi bạn bấm Kiểm tra cập nhật, hoặc mỗi ngày một lần nếu bật kiểm tra hằng ngày. Không gửi tài khoản, cookie hay hồ sơ hệ thống. Việc tải về chỉ bắt đầu khi bạn bấm Cập nhật."
           }
         }
       }
@@ -212,6 +282,16 @@
         }
       }
     },
+    "Installed version": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Phiên bản đã cài"
+          }
+        }
+      }
+    },
     "Installing and restarting…": {
       "localizations": {
         "vi": {
@@ -242,6 +322,26 @@
         }
       }
     },
+    "Language": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ngôn ngữ"
+          }
+        }
+      }
+    },
+    "Launch at login": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở khi đăng nhập"
+          }
+        }
+      }
+    },
     "Network unavailable": {
       "localizations": {
         "vi": {
@@ -258,6 +358,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không tìm thấy bản phát hành nào được công bố. Điều này không xác nhận phiên bản của bạn là mới nhất."
+          }
+        }
+      }
+    },
+    "Off hides the %@ icon. The app keeps running.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tắt sẽ ẩn biểu tượng %@. App vẫn chạy."
+          }
+        }
+      }
+    },
+    "Open Activity Log": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở nhật ký hoạt động"
           }
         }
       }
@@ -292,6 +412,16 @@
         }
       }
     },
+    "Quit %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thoát %@"
+          }
+        }
+      }
+    },
     "Ready to check": {
       "localizations": {
         "vi": {
@@ -308,6 +438,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hãy kết nối lại internet rồi thử lại. Phiên bản đã cài của bạn không đổi."
+          }
+        }
+      }
+    },
+    "Show in menu bar": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiện trên thanh menu"
+          }
+        }
+      }
+    },
+    "System": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Theo hệ thống"
           }
         }
       }
@@ -338,6 +488,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Bản cập nhật chưa được cài và app không đổi. Hãy thử lại sau, hoặc tải bản phát hành từ trang bản phát hành."
+          }
+        }
+      }
+    },
+    "To open %@, open it again from Spotlight, Raycast or Finder.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Để mở %@, hãy mở lại app từ Spotlight, Raycast hoặc Finder."
           }
         }
       }

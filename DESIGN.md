@@ -4,6 +4,10 @@ The rules every Cam Group app follows, so the apps look and behave as one family
 come first; these rules only choose among what they allow. App-specific layout lives in each app's own design notes
 (CamLid: `design-system/camlid/MASTER.md`).
 
+**CamLid is the reference.** The owner chose its look on 2026-12-08: when two apps differ, the other app changes, not
+CamLid. CamKit holds that look as components, so a new app gets it by using them, never by copying CamLid's code or
+drawing its own. The checklist at the end is required for every new Cam app.
+
 ## Visual rules
 
 - System typography, semantic primary and secondary labels, the system accent colour and SF Symbols.
@@ -23,19 +27,48 @@ come first; these rules only choose among what they allow. App-specific layout l
 | `CamEmptyState` | an empty list or no matches: symbol, title, message, optional action |
 | `CamMetricChip` | a compact value with a symbol, equal width in a row |
 | `camPill(_:)` | the one capsule style for selectable and activity pills |
-| `CamUpdatesView` | Settings › Updates |
+| `CamUpdatesView` | the update status, check and install |
+| `CamSettingsPane` | every Settings pane: a grouped Form in a scroll view, the same size and contrast in every app |
+| `CamSettingsWindow` | the Settings window: one hosting view under a preference `NSToolbar`, title = pane name |
+| `CamAppSection` | General › App: Language, Launch at login, optional Show in menu bar, plus the app's login notes |
+| `CamQuitSection` | the last General section: Quit, with one line on what stops |
+| `CamUpdatesSettings` | Settings › Updates: the status, Installed version and the daily check |
+| `CamSettings` | the Settings window size (580 × 700) and its smallest size (500 × 360) |
+| `CamDashboard` | the menu bar dashboard: 390 pt wide, padding 10, spacing 8 |
+| `CamDashboardHeader` | the dashboard's first line: secondary symbol, one-word headline, Activity button |
+| `CamDashboardDetail` | one secondary line under the header |
+| `CamActionPill` | a main dashboard action: equal-width pill, accent while selected |
 
 ## App structure
 
-- **Settings** is the native Settings window (Command-comma) with a segmented pane picker at the top: General first,
-  Updates last. Changes apply at once; there is no Save button. Validation appears beside its control.
-- **General** holds Language (System, English, Tiếng Việt), Open at Login, and the app's own general choices.
+- **Menu bar**: a Cam app that works in the background lives in the menu bar, with no Dock icon (`LSUIElement`). Its
+  SF Symbol template icon shows the state, with words for VoiceOver and the tooltip. Left-click opens the dashboard,
+  laid out like CamLid's (the reference, 390 pt wide, padding 10, spacing 8): a secondary symbol and a one-word
+  headline status with the Activity button on the right, an update link, one secondary detail line, notices, the main
+  actions as equal-width pills (`CamActionPill`), then a row of `CamMetricChip`s, all inside `CamDashboard`. Right-click or
+  Control-click opens the menu: the app's main actions, Settings…, Activity or log, Check for Updates…, About, Quit.
+  Opening the app again while it runs shows Settings. An app may offer **Show in menu bar** (General › App, on by
+  default): off hides the icon, like Raycast, and opening the app again is then the way back to Settings.
+- **Settings** is a native preference window (Command-comma) with a toolbar, an icon and a label per pane, General
+  first and Updates last. The window title is the pane name, and the last pane is kept. Changes apply at once; there
+  is no Save button. Validation appears beside its control. CamLid's Settings is the reference: one hosting view
+  that switches panes under an `NSToolbar` (not an `NSTabViewController`, which draws panes on another background and
+  drops the section fill). Panes, the shared sections and the window size come from CamKit, so two apps never draw
+  Settings differently; an app writes only its own sections.
+- **General** holds the app's own general choices, then App (`CamAppSection`: Language and Launch at login), then
+  **Quit** (`CamQuitSection`) with one line on what stops when the app is not running.
 - **About** is the standard macOS About panel (`CamAbout.show`): icon, name, version and copyright from the bundle,
   one sentence and the GitHub link as credits.
+- **Build**: link against the current macOS SDK, as Xcode does. SwiftPM stamps the deployment target as the SDK
+  version, and macOS then draws SwiftUI in its old compatibility style (outlined Form sections, other contrast); pass
+  `-Xlinker -platform_version -Xlinker macos -Xlinker <min> -Xlinker $(xcrun --show-sdk-version)`. Every build and
+  release runs `scripts/check-app.sh <App.app>`, which fails on this and on the other rules the compiler cannot see.
 - **App menu**: About, Check for Updates…, Settings…, then Quit. Standard shortcuts only.
 - **Language**: English and Vietnamese. Keys are the English text; each bundle's `Localizable.xcstrings` holds the
   Vietnamese. `CamLanguage` is the one switch for the app and CamKit together.
-- **Icon**: an Icon Composer `.icon` with Light and Dark fills, one simple glyph, no text.
+- **Icon**: an orange (*cam*) with the app's own idea on or in it (CamLid: the lid lifted open; cam-face: the Face ID
+  mark), on a cream tile in Light and a night tile with stars in Dark. An Icon Composer `.icon`, drawn by a script with
+  the shared peel, leaf and tiles (CamLid `scripts/make-app-icon.swift`). No text.
 
 ## Updates
 
@@ -80,3 +113,24 @@ Rules:
    a manual download.
 4. The release-format tests in `Tests/CamKitTests` pin this contract. Changing one of their expectations is a contract
    change: follow rule 2.
+
+## New app checklist
+
+A new Cam app is not finished until each line holds. cam-face 1.2.0 missed the first four and looked different from
+CamLid while it used CamKit.
+
+1. Settings is a `CamSettingsWindow`; every pane is a `CamSettingsPane`; General ends with `CamAppSection` and
+   `CamQuitSection`; Updates is `CamUpdatesSettings` with `CamUpdatesView`. No `NSTabViewController`, no own `Form`
+   wrapper, no own window size.
+2. The dashboard is a `CamDashboard` with `CamDashboardHeader`, `CamDashboardDetail`, `CamNoticeCard`s,
+   `CamActionPill`s and `CamMetricChip`s, in that order. No own paddings, widths or pill styles.
+3. The build stamps the current SDK, and `scripts/check-app.sh` passes on the built app in the build script and in the
+   release script.
+4. Side by side with CamLid in the same appearance and language, Settings and the dashboard match: section fill, footer
+   size and colour, toolbar, widths and spacing. Compare screenshots of both, never the code alone.
+5. Text goes through `CamLanguage` with Vietnamese for every key; CamKit's own text comes from CamKit.
+6. Menu bar app (`LSUIElement`), the right-click menu and app menu above, `CamAbout`, the orange icon, and the release
+   format below.
+
+When a new app needs something CamKit lacks, add it to CamKit first, shaped from CamLid, then use it in the app.
+
