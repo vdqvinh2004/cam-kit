@@ -34,7 +34,7 @@ drawing its own. The checklist at the end is required for every new Cam app.
 | `CamQuitSection` | the last General section: Quit, with one line on what stops |
 | `CamUpdatesSettings` | Settings › Updates: the status, Installed version and the daily check |
 | `CamSettings` | the Settings window size (580 × 700) and its smallest size (500 × 360) |
-| `CamDashboard` | the menu bar dashboard: 390 pt wide, padding 10, spacing 8 |
+| `CamDashboard` | the menu bar dashboard frame: 390 pt wide, padding 10, spacing 8; the content is the app's |
 | `CamDashboardHeader` | the dashboard's first line: secondary symbol, one-word headline, Activity button |
 | `CamDashboardDetail` | one secondary line under the header |
 | `CamActionPill` | a main dashboard action: equal-width pill, accent while selected |
@@ -42,11 +42,13 @@ drawing its own. The checklist at the end is required for every new Cam app.
 ## App structure
 
 - **Menu bar**: a Cam app that works in the background lives in the menu bar, with no Dock icon (`LSUIElement`). Its
-  SF Symbol template icon shows the state, with words for VoiceOver and the tooltip. Left-click opens the dashboard,
-  laid out like CamLid's (the reference, 390 pt wide, padding 10, spacing 8): a secondary symbol and a one-word
-  headline status with the Activity button on the right, an update link, one secondary detail line, notices, the main
-  actions as equal-width pills (`CamActionPill`), then a row of `CamMetricChip`s, all inside `CamDashboard`. Right-click or
-  Control-click opens the menu: the app's main actions, Settings…, Activity or log, Check for Updates…, About, Quit.
+  SF Symbol template icon shows the state, with words for VoiceOver and the tooltip. A dashboard is optional and only
+  for an app that needs live controls (CamLid: sessions). With one, left-click opens it: a `CamDashboard` built from
+  CamKit parts and tones (`CamStatusLabel` or `CamDashboardHeader`, `CamNoticeCard`, `CamActionPill`,
+  `CamMetricChip`), showing only what the person needs now; apps share the parts and colours, not the layout (owner,
+  2026-12-08). Right-click or Control-click opens the menu: the app's main actions, Settings…, Activity or log, Check
+  for Updates…, About, Quit. Without a dashboard (cam-face), any click opens that menu, kept short: Settings…,
+  Activity…, Check for Updates…, About, then Quit.
   Opening the app again while it runs shows Settings. An app may offer **Show in menu bar** (General › App, on by
   default): off hides the icon, like Raycast, and opening the app again is then the way back to Settings.
 - **Settings** is a native preference window (Command-comma) with a toolbar, an icon and a label per pane, General
@@ -122,12 +124,13 @@ CamLid while it used CamKit.
 1. Settings is a `CamSettingsWindow`; every pane is a `CamSettingsPane`; General ends with `CamAppSection` and
    `CamQuitSection`; Updates is `CamUpdatesSettings` with `CamUpdatesView`. No `NSTabViewController`, no own `Form`
    wrapper, no own window size.
-2. The dashboard is a `CamDashboard` with `CamDashboardHeader`, `CamDashboardDetail`, `CamNoticeCard`s,
-   `CamActionPill`s and `CamMetricChip`s, in that order. No own paddings, widths or pill styles.
+2. No dashboard unless the app needs live controls; then the menu opens on any click. A dashboard is a
+   `CamDashboard` built only from CamKit parts and `CamTone` colours, with no own paddings, widths, pill or chip
+   styles, and its content is the app's own and minimal.
 3. The build stamps the current SDK, and `scripts/check-app.sh` passes on the built app in the build script and in the
    release script.
-4. Side by side with CamLid in the same appearance and language, Settings and the dashboard match: section fill, footer
-   size and colour, toolbar, widths and spacing. Compare screenshots of both, never the code alone.
+4. Side by side with CamLid in the same appearance and language, Settings matches (section fill, footer size and
+   colour, toolbar, size), and a dashboard's parts and colours match. Compare screenshots, never the code alone.
 5. Text goes through `CamLanguage` with Vietnamese for every key; CamKit's own text comes from CamKit.
 6. Menu bar app (`LSUIElement`), the right-click menu and app menu above, `CamAbout`, the orange icon, and the release
    format below.
