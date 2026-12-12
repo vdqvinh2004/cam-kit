@@ -247,4 +247,15 @@ struct SharedStructureTests {
         #expect(settings.window.toolbarStyle == .preference && settings.window.contentMinSize == CamSettings.minimumSize)
         settings.window.close()
     }
+    /// An app can keep Settings open (CamLid: edits still being applied); without a hook the window closes.
+    @Test @MainActor func theSettingsWindowAsksBeforeClosing() {
+        let panes = [CamSettingsWindow.Pane(id: "general", symbol: "gearshape") { "General" }]
+        let settings = CamSettingsWindow(name: "CamKitTests", panes: panes, selected: "general") { Text($0) }
+        #expect(settings.windowShouldClose(settings.window))
+        var asked = 0
+        settings.shouldClose = { asked += 1; return false }
+        #expect(!settings.windowShouldClose(settings.window) && asked == 1)
+        settings.shouldClose = nil
+        settings.window.close()
+    }
 }

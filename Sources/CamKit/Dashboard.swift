@@ -16,30 +16,50 @@ public struct CamDashboard<Content: View>: View {
     }
 }
 
-/// The status line: a secondary symbol and a one-word headline, with the Activity button on the right.
-public struct CamDashboardHeader: View {
-    private let title: String
-    private let systemImage: String
+/// The status line: a secondary symbol and a one-word headline, with the Activity button on the right. An app whose
+/// status has another form (CamLid's sleep countdown) passes its own leading view.
+public struct CamDashboardHeader<Leading: View>: View {
+    private let leading: Leading
     private let onActivity: () -> Void
 
-    public init(_ title: String, systemImage: String, onActivity: @escaping () -> Void) {
-        self.title = title
-        self.systemImage = systemImage
+    public init(onActivity: @escaping () -> Void, @ViewBuilder leading: () -> Leading) {
+        self.leading = leading()
         self.onActivity = onActivity
     }
 
     public var body: some View {
         HStack(alignment: .center, spacing: 8) {
-            HStack(spacing: 8) {
-                Image(systemName: systemImage).font(.title3).foregroundStyle(.secondary)
-                Text(title).font(.headline).lineLimit(1).truncationMode(.tail)
-            }
-            .accessibilityElement(children: .combine)
-            .help(title)
+            leading
             Spacer(minLength: 4)
             Button(action: onActivity) { Label(kitText("Activity"), systemImage: "clock.arrow.circlepath") }
                 .labelStyle(.iconOnly).buttonStyle(.borderless).help(kitText("Open Activity Log"))
+                .accessibilityIdentifier("cam.dashboard.activity")
         }
+    }
+}
+
+extension CamDashboardHeader where Leading == CamDashboardStatus {
+    public init(_ title: String, systemImage: String, onActivity: @escaping () -> Void) {
+        self.init(onActivity: onActivity) { CamDashboardStatus(title, systemImage: systemImage) }
+    }
+}
+
+/// The header's usual leading view: a secondary symbol and a one-word headline.
+public struct CamDashboardStatus: View {
+    private let title: String
+    private let systemImage: String
+
+    public init(_ title: String, systemImage: String) {
+        self.title = title
+        self.systemImage = systemImage
+    }
+
+    public var body: some View {
+        HStack(spacing: 8) {
+            Image(systemName: systemImage).font(.title3).foregroundStyle(.secondary)
+            Text(title).font(.headline).lineLimit(1).truncationMode(.tail)
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -55,16 +75,20 @@ public struct CamDashboardDetail: View {
 }
 
 /// A main dashboard action as an equal-width pill (CamLid's Auto and Timed): accent text and fill while selected.
+/// An unavailable action is dimmed and disabled; explicit colours do not dim with `.disabled` alone.
 public struct CamActionPill: View {
     private let title: String
     private let systemImage: String
     private let selected: Bool
+    private let available: Bool
     private let action: () -> Void
 
-    public init(_ title: String, systemImage: String, selected: Bool = false, action: @escaping () -> Void) {
+    public init(_ title: String, systemImage: String, selected: Bool = false, available: Bool = true,
+                action: @escaping () -> Void) {
         self.title = title
         self.systemImage = systemImage
         self.selected = selected
+        self.available = available
         self.action = action
     }
 
@@ -76,8 +100,10 @@ public struct CamActionPill: View {
                 .padding(.horizontal, 9).padding(.vertical, 6)
                 .frame(maxWidth: .infinity)
                 .camPill(selected ? .selected : .neutral)
+                .opacity(available ? 1 : 0.4)
         }
         .buttonStyle(.borderless)
+        .disabled(!available)
         .accessibilityAddTraits(selected ? .isSelected : [])
     }
 }

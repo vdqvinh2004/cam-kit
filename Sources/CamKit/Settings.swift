@@ -26,6 +26,10 @@ public enum CamSettings {
     public var selectedID: String { selection.id }
     /// Called with the shown pane when the window closes, so the app can keep it for next time.
     public var onClose: ((String) -> Void)?
+    /// Called with the pane the person picked in the toolbar, after the window shows it.
+    public var onSelect: ((String) -> Void)?
+    /// Asked before the window closes; false keeps it open (CamLid: edits still being applied).
+    public var shouldClose: (() -> Bool)?
     private let panes: [Pane]
     private let selection: CamSettingsSelection
 
@@ -94,8 +98,12 @@ public enum CamSettings {
         item.action = #selector(selectPane(_:))
         return item
     }
-    @objc private func selectPane(_ sender: NSToolbarItem) { select(sender.itemIdentifier.rawValue) }
+    @objc private func selectPane(_ sender: NSToolbarItem) {
+        select(sender.itemIdentifier.rawValue)
+        onSelect?(selection.id)
+    }
 
+    public func windowShouldClose(_ sender: NSWindow) -> Bool { shouldClose?() ?? true }
     public func windowWillClose(_ notification: Notification) { onClose?(selection.id) }
 }
 
@@ -110,17 +118,29 @@ struct CamSettingsRoot<Content: View>: View {
     var body: some View { content(selection.id) }
 }
 
-/// One Settings pane: a grouped Form in a scroll view, so every Cam app draws its panes the same way.
-public struct CamSettingsPane<Content: View>: View {
+/// One Settings pane: a grouped Form in a scroll view, so every Cam app draws its panes the same way. `footer` stays
+/// below the scroll view, outside the Form (CamLid: an edit that could not be applied).
+public struct CamSettingsPane<Content: View, Footer: View>: View {
     private let content: Content
+    private let footer: Footer
 
-    public init(@ViewBuilder content: () -> Content) { self.content = content() }
+    public init(@ViewBuilder content: () -> Content, @ViewBuilder footer: () -> Footer) {
+        self.content = content(); self.footer = footer()
+    }
 
     public var body: some View {
-        ScrollView { Form { content }.formStyle(.grouped).padding(.horizontal, 8) }
-            .frame(minWidth: CamSettings.minimumSize.width, maxWidth: .infinity,
-                   minHeight: CamSettings.minimumSize.height, maxHeight: .infinity, alignment: .topLeading)
+        VStack(spacing: 0) {
+            ScrollView { Form { content }.formStyle(.grouped).padding(.horizontal, 8) }
+                .accessibilityIdentifier("cam.settings.scroll")
+            footer
+        }
+        .frame(minWidth: CamSettings.minimumSize.width, maxWidth: .infinity,
+               minHeight: CamSettings.minimumSize.height, maxHeight: .infinity, alignment: .topLeading)
     }
+}
+
+extension CamSettingsPane where Footer == EmptyView {
+    public init(@ViewBuilder content: () -> Content) { self.init(content: content) { EmptyView() } }
 }
 
 /// Settings › General › App: language, launch at login and, when the app offers it, Show in menu bar (off hides the

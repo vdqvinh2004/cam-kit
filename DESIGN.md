@@ -54,21 +54,22 @@ Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
 | --- | --- |
 | `CamTone` | neutral, info, accent, success, warning, danger: foreground, card fill and text colour |
 | `CamStatusLabel` | one line of state, validation or notice: symbol plus text |
+| `CamStatusRow` | a setup step in Settings: title with a done or not-done symbol, and Done, Not done or the app's own detail |
 | `CamNoticeCard` | a rounded notice with a title, optional detail and one optional action; `cornerRadius` 8 pt, concentric in the dashboard |
 | `CamEmptyState` | an empty list or no matches: symbol, title, message, optional action |
 | `CamMetricChip` | a compact value with a symbol, equal width in a row |
 | `camPill(_:)` | the one capsule style for selectable and activity pills |
 | `CamUpdatesView` | the update status, check and install |
-| `CamSettingsPane` | every Settings pane: a grouped Form in a scroll view, the same size and contrast in every app |
-| `CamSettingsWindow` | the Settings window: one hosting view under a preference `NSToolbar`, title = pane name |
+| `CamSettingsPane` | every Settings pane: a grouped Form in a scroll view (`cam.settings.scroll`), the same size and contrast in every app; an optional footer stays below the scroll view |
+| `CamSettingsWindow` | the Settings window: one hosting view under a preference `NSToolbar`, title = pane name; `onSelect` reports a toolbar pick, `shouldClose` can keep the window open |
 | `CamAppSection` | General › App: Language, Launch at login, optional Show in menu bar, plus the app's login notes |
 | `CamQuitSection` | the last General section: Quit, with one line on what stops |
 | `CamUpdatesSettings` | Settings › Updates: the status, Installed version and the daily check |
 | `CamSettings` | the Settings window size (580 × 700) and its smallest size (500 × 360) |
 | `CamDashboard` | the menu bar dashboard frame: 390 pt wide, padding 10, spacing 8; the content is the app's |
-| `CamDashboardHeader` | the dashboard's first line: secondary symbol, one-word headline, Activity button |
+| `CamDashboardHeader` | the dashboard's first line: secondary symbol, one-word headline (`CamDashboardStatus`) or the app's own leading view, Activity button (`cam.dashboard.activity`) |
 | `CamDashboardDetail` | one secondary line under the header |
-| `CamActionPill` | a main dashboard action: equal-width pill, accent while selected |
+| `CamActionPill` | a main dashboard action: equal-width pill, accent while selected, dimmed and disabled while unavailable |
 
 ## App structure
 

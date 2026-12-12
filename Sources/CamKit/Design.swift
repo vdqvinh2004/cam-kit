@@ -72,6 +72,27 @@ public struct CamStatusLabel: View {
     }
 }
 
+/// A setup step in Settings: done or not, in words and with a symbol (never by colour alone), and an optional detail
+/// in place of "Done" or "Not done".
+public struct CamStatusRow: View {
+    private let title: String
+    private let done: Bool
+    private let detail: String?
+
+    public init(_ title: String, done: Bool, detail: String? = nil) {
+        self.title = title; self.done = done; self.detail = detail
+    }
+
+    public var body: some View {
+        LabeledContent {
+            Text(detail ?? (done ? kitText("Done") : kitText("Not done"))).foregroundStyle(.secondary)
+        } label: {
+            CamStatusLabel(title, systemImage: done ? "checkmark.circle.fill" : "circle", tone: done ? .success : .neutral,
+                           font: .body)
+        }
+    }
+}
+
 /// Rounded notice surface for a title, an optional detail and an optional action.
 public struct CamNoticeCard: View {
     /// Concentric with `CamDashboard` in its popover: the popover's corner less the dashboard's 10 pt inset (DESIGN.md).

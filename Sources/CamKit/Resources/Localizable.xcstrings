@@ -232,6 +232,16 @@
         }
       }
     },
+    "Done": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã xong"
+          }
+        }
+      }
+    },
     "Downloading and checking the update…": {
       "localizations": {
         "vi": {
@@ -358,6 +368,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không tìm thấy bản phát hành nào được công bố. Điều này không xác nhận phiên bản của bạn là mới nhất."
+          }
+        }
+      }
+    },
+    "Not done": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chưa xong"
           }
         }
       }
