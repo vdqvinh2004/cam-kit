@@ -11,11 +11,42 @@ drawing its own. The checklist at the end is required for every new Cam app.
 ## Visual rules
 
 - System typography, semantic primary and secondary labels, the system accent colour and SF Symbols.
-- Spacing of 8, 12 and 16 pt. Native corners and materials. Monospaced digits for values that change.
+- Spacing of 8, 12 and 16 pt; the dashboard's 10 pt inset is CamLid's and keeps its cards concentric (below). Native
+  corners and materials. Monospaced digits for values that change.
 - State never shows by colour alone: each `CamTone` comes with a symbol and words (`CamStatusLabel`, `CamNoticeCard`).
 - No decorative gradients inside windows, no custom fonts, no perpetual animation.
-- Respect system appearance, Reduce Motion, Reduce Transparency and Increase Contrast (`CamMetricChip` and `camPill`
-  draw a clear outline under Increase Contrast).
+- Respect system appearance, Reduce Motion, Reduce Transparency and Increase Contrast (`CamMetricChip`, `camPill` and
+  `CamNoticeCard` draw a clear outline under Increase Contrast).
+
+## Apple standards
+
+Rules taken from Apple's Human Interface Guidelines and the macOS 26 design system, with what CamKit already does for
+each. They bind every Cam app; when a rule here and the HIG differ, the HIG wins and this section is corrected.
+
+- **Concentric corners.** A rounded shape inside a rounded container shares its corner centres: inner radius = outer
+  radius − inset, never more. Capsules are concentric by shape, so pills, chips and small controls are capsules
+  (`camPill`, `CamMetricChip`, `CamActionPill`). `CamNoticeCard` uses 8 pt: the dashboard popover's corner less
+  `CamDashboard`'s 10 pt inset. Do not use `ConcentricRectangle` (macOS 26) in shared views: it resolves only where a
+  container shape exists, and inside a grouped `Form` it draws **square** corners (probe on macOS 27.0.1,
+  2026-12-12). An app's own nested shape states its radius as container − inset in a comment.
+- **System controls and materials first.** Native buttons, toggles, Forms, toolbars and popovers get Liquid Glass,
+  focus rings, keyboard access and accessibility for free. A custom surface is for content the system has no control
+  for; it never imitates glass with its own blur or gradient.
+- **Increase Contrast.** Every custom filled shape that carries meaning (card, pill, chip) gains a clear outline when
+  `colorSchemeContrast` is `.increased`. Tinted fills alone are too faint.
+- **Reduce Motion and Reduce Transparency.** Motion that moves or scales becomes a crossfade or nothing; translucent
+  custom surfaces become opaque.
+- **Colour is never the only cue.** A state has a symbol and words (`CamTone` with `CamStatusLabel` or
+  `CamNoticeCard`); semantic system colours keep contrast in Light, Dark and Increase Contrast.
+- **Hit regions.** Interactive elements get padding around them so the hit region is larger than the glyph, and an
+  icon-only button has a label for VoiceOver and a tooltip (`CamDashboardHeader`'s Activity button). Apple gives no
+  numeric minimum for macOS; do not invent one.
+
+Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
+[Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility),
+[Pointing devices](https://developer.apple.com/design/human-interface-guidelines/pointing-devices),
+[WWDC25: Get to know the new design system](https://developer.apple.com/videos/play/wwdc2025/356/),
+[ConcentricRectangle](https://developer.apple.com/documentation/swiftui/concentricrectangle).
 
 ## Components (CamKit)
 
@@ -23,7 +54,7 @@ drawing its own. The checklist at the end is required for every new Cam app.
 | --- | --- |
 | `CamTone` | neutral, info, accent, success, warning, danger: foreground, card fill and text colour |
 | `CamStatusLabel` | one line of state, validation or notice: symbol plus text |
-| `CamNoticeCard` | a rounded notice with a title, optional detail and one optional action |
+| `CamNoticeCard` | a rounded notice with a title, optional detail and one optional action; `cornerRadius` 8 pt, concentric in the dashboard |
 | `CamEmptyState` | an empty list or no matches: symbol, title, message, optional action |
 | `CamMetricChip` | a compact value with a symbol, equal width in a row |
 | `camPill(_:)` | the one capsule style for selectable and activity pills |
@@ -132,7 +163,9 @@ CamLid while it used CamKit.
 4. Side by side with CamLid in the same appearance and language, Settings matches (section fill, footer size and
    colour, toolbar, size), and a dashboard's parts and colours match. Compare screenshots, never the code alone.
 5. Text goes through `CamLanguage` with Vietnamese for every key; CamKit's own text comes from CamKit.
-6. Menu bar app (`LSUIElement`), the right-click menu and app menu above, `CamAbout`, the orange icon, and the release
+6. The Apple standards above hold: nested corners concentric (container − inset), meaningful custom shapes outlined
+   under Increase Contrast, motion and transparency reduced on request, no state by colour alone.
+7. Menu bar app (`LSUIElement`), the right-click menu and app menu above, `CamAbout`, the orange icon, and the release
    format below.
 
 When a new app needs something CamKit lacks, add it to CamKit first, shaped from CamLid, then use it in the app.

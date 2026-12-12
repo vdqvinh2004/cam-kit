@@ -74,6 +74,9 @@ public struct CamStatusLabel: View {
 
 /// Rounded notice surface for a title, an optional detail and an optional action.
 public struct CamNoticeCard: View {
+    /// Concentric with `CamDashboard` in its popover: the popover's corner less the dashboard's 10 pt inset (DESIGN.md).
+    /// A fixed radius on purpose: `ConcentricRectangle` draws square corners inside a grouped Form (Settings).
+    public static let cornerRadius: CGFloat = 8
     let tone: CamTone
     let systemImage: String
     let title: String
@@ -81,6 +84,7 @@ public struct CamNoticeCard: View {
     var help: String?
     var actionTitle: String?
     var onAction: (() -> Void)?
+    @Environment(\.colorSchemeContrast) private var contrast
 
     public init(tone: CamTone, systemImage: String, title: String, message: String? = nil, help: String? = nil,
                 actionTitle: String? = nil, onAction: (() -> Void)? = nil) {
@@ -111,7 +115,13 @@ public struct CamNoticeCard: View {
         }
         .padding(10)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(tone.cardFill, in: RoundedRectangle(cornerRadius: 8))
+        .background(tone.cardFill, in: RoundedRectangle(cornerRadius: Self.cornerRadius))
+        // Increase Contrast: a tinted fill alone is too faint, so the card gets the same clear outline as pills and chips.
+        .overlay {
+            if contrast == .increased {
+                RoundedRectangle(cornerRadius: Self.cornerRadius).strokeBorder(Color.primary.opacity(0.55), lineWidth: 1)
+            }
+        }
         .help(help ?? title)
     }
 }
