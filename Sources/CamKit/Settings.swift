@@ -143,17 +143,35 @@ extension CamSettingsPane where Footer == EmptyView {
     public init(@ViewBuilder content: () -> Content) { self.init(content: content) { EmptyView() } }
 }
 
+/// An app whose menu bar icon can be hidden: the Show in menu bar toggle, and Quit in Settings, the one place left to
+/// quit from once the icon (and its menu's Quit) is gone. An app without this choice quits from its menu bar menu only.
+public struct CamMenuBarChoice {
+    public let appName: String
+    public let shown: Binding<Bool>
+    /// One line on what stops when the app is not running.
+    public let quitNote: String
+    public let quit: () -> Void
+
+    public init(appName: String, shown: Binding<Bool>, quitNote: String, quit: @escaping () -> Void) {
+        self.appName = appName
+        self.shown = shown
+        self.quitNote = quitNote
+        self.quit = quit
+    }
+}
+
 /// Settings › General › App: language, launch at login and, when the app offers it, Show in menu bar (off hides the
-/// icon; opening the app again shows Settings). `status` holds the app's own login item notes.
+/// icon; opening the app again shows Settings) followed by Quit. `status` holds the app's own login item
+/// notes.
 public struct CamAppSection<Status: View>: View {
     @Binding private var language: CamLanguageChoice
     @Binding private var launchAtLogin: Bool
     private let launchHelp: String
-    private let menuBar: (appName: String, shown: Binding<Bool>)?
+    private let menuBar: CamMenuBarChoice?
     private let status: Status
 
     public init(language: Binding<CamLanguageChoice>, launchAtLogin: Binding<Bool>, launchHelp: String,
-                showInMenuBar: (appName: String, shown: Binding<Bool>)? = nil,
+                showInMenuBar: CamMenuBarChoice? = nil,
                 @ViewBuilder status: () -> Status = { EmptyView() }) {
         _language = language
         _launchAtLogin = launchAtLogin
@@ -161,6 +179,9 @@ public struct CamAppSection<Status: View>: View {
         menuBar = showInMenuBar
         self.status = status()
     }
+
+    /// Quit follows the icon: with it hidden, Settings is the only place left to quit from.
+    var offersQuit: Bool { menuBar != nil }
 
     public var body: some View {
         Section {
@@ -189,27 +210,13 @@ public struct CamAppSection<Status: View>: View {
         } header: {
             Text(kitText("App"))
         }
-    }
-}
-
-/// The last section of Settings › General: quits the menu bar app, which closing a window never does.
-public struct CamQuitSection: View {
-    private let appName: String
-    private let note: String
-    private let quit: () -> Void
-
-    public init(appName: String, note: String, quit: @escaping () -> Void) {
-        self.appName = appName
-        self.note = note
-        self.quit = quit
-    }
-
-    public var body: some View {
-        Section {
-            Button(kitTextf("Quit %@", appName), action: quit)
-                .accessibilityIdentifier("cam.settings.quit")
-        } footer: {
-            Text(note)
+        if offersQuit, let menuBar {
+            Section {
+                Button(kitTextf("Quit %@", menuBar.appName), action: menuBar.quit)
+                    .accessibilityIdentifier("cam.settings.quit")
+            } footer: {
+                Text(menuBar.quitNote)
+            }
         }
     }
 }

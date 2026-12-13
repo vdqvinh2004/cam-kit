@@ -259,3 +259,12 @@ struct SharedStructureTests {
         settings.window.close()
     }
 }
+
+/// Quit is in Settings only for an app whose menu bar icon can be hidden; otherwise its menu bar menu holds Quit.
+@MainActor @Test func settingsOffersQuitOnlyWhenTheMenuBarIconCanBeHidden() {
+    let plain = CamAppSection(language: .constant(.system), launchAtLogin: .constant(false), launchHelp: "")
+    let hideable = CamAppSection(language: .constant(.system), launchAtLogin: .constant(false), launchHelp: "",
+                                 showInMenuBar: CamMenuBarChoice(appName: "cam-face", shown: .constant(true), quitNote: "", quit: {}))
+    #expect(!plain.offersQuit)
+    #expect(hideable.offersQuit)
+}
