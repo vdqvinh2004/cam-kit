@@ -2,16 +2,18 @@
 
 The rules every Cam Group app follows, so the apps look and behave as one family. Apple's Human Interface Guidelines
 come first; these rules only choose among what they allow. App-specific layout lives in each app's own design notes
-(CamLid: `design-system/camlid/MASTER.md`).
+(CamLid: `design-system/camlid/MASTER.md`), which may add to these rules but never contradict them.
 
-**CamLid is the reference.** The owner chose its look on 2026-12-08: when two apps differ, the other app changes, not
-CamLid. CamKit holds that look as components, so a new app gets it by using them, never by copying CamLid's code or
-drawing its own. The checklist at the end is required for every new Cam app.
+**CamKit is the standard; no app is the reference** (owner decision, 2026-12-15, replacing "CamLid is the reference"
+of 2026-12-08). These rules and CamKit's components define how every Cam app looks and behaves. When an app differs
+from CamKit, the app changes, CamLid included. When an app needs something CamKit lacks, it is added to CamKit first,
+then used. An app never copies another app's code or draws its own version of a shared part. The checklist at the end
+holds for every Cam app, new or existing, and `scripts/check-source.sh` and `scripts/check-app.sh` enforce what they can.
 
 ## Visual rules
 
 - System typography, semantic primary and secondary labels, the system accent colour and SF Symbols.
-- Spacing of 8, 12 and 16 pt; the dashboard's 10 pt inset is CamLid's and keeps its cards concentric (below). Native
+- Spacing of 8, 12 and 16 pt; the dashboard's 10 pt inset keeps its cards concentric (below). Native
   corners and materials. Monospaced digits for values that change.
 - State never shows by colour alone: each `CamTone` comes with a symbol and words (`CamStatusLabel`, `CamNoticeCard`).
 - No decorative gradients inside windows, no custom fonts, no perpetual animation.
@@ -85,7 +87,7 @@ Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
   default): off hides the icon, and opening the app again is then the way back to Settings.
 - **Settings** is a native preference window (Command-comma) with a toolbar, an icon and a label per pane, General
   first and Updates last. The window title is the pane name, and the last pane is kept. Changes apply at once; there
-  is no Save button. Validation appears beside its control. CamLid's Settings is the reference: one hosting view
+  is no Save button. Validation appears beside its control. `CamSettingsWindow` is one hosting view
   that switches panes under an `NSToolbar` (not an `NSTabViewController`, which draws panes on another background and
   drops the section fill). Panes, the shared sections and the window size come from CamKit, so two apps never draw
   Settings differently; an app writes only its own sections.
@@ -104,7 +106,7 @@ Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
   Vietnamese. `CamLanguage` is the one switch for the app and CamKit together.
 - **Icon**: an orange (*cam*) with the app's own idea on or in it (CamLid: the lid lifted open; cam-face: the Face ID
   mark), on a cream tile in Light and a night tile with stars in Dark. An Icon Composer `.icon`, drawn by a script with
-  the shared peel, leaf and tiles (CamLid `scripts/make-app-icon.swift`). No text.
+  the shared peel, leaf and tiles (first drawn for CamLid: `scripts/make-app-icon.swift`). No text.
 
 ## Updates
 
@@ -152,8 +154,8 @@ Rules:
 
 ## New app checklist
 
-A new Cam app is not finished until each line holds. cam-face 1.2.0 missed the first four and looked different from
-CamLid while it used CamKit.
+No Cam app, new or existing, is finished until each line holds. cam-face 1.2.0 missed the first four and looked
+different from the others while it used CamKit.
 
 1. Settings is a `CamSettingsWindow`; every pane is a `CamSettingsPane`; General ends with `CamAppSection` (with
    `CamLoginItem`, and `CamMenuBarChoice` only when the icon can be hidden, which adds Quit); Updates is `CamUpdatesSettings` with
@@ -163,13 +165,16 @@ CamLid while it used CamKit.
    styles, and its content is the app's own and minimal.
 3. The build stamps the current SDK, and `scripts/check-app.sh` passes on the built app in the build script and in the
    release script.
-4. Side by side with CamLid in the same appearance and language, Settings matches (section fill, footer size and
-   colour, toolbar, size), and a dashboard's parts and colours match. Compare screenshots, never the code alone.
+4. `scripts/check-source.sh` passes on the app's sources in the build script and in the release script. Settings and
+   any dashboard show only CamKit's parts: check screenshots in Light and Dark and in both languages against these
+   rules (section fill, footer size and colour, toolbar, size), never the code alone.
 5. Text goes through `CamLanguage` with Vietnamese for every key; CamKit's own text comes from CamKit.
 6. The Apple standards above hold: nested corners concentric (container − inset), meaningful custom shapes outlined
    under Increase Contrast, motion and transparency reduced on request, no state by colour alone.
 7. Menu bar app (`LSUIElement`), the right-click menu and app menu above from `CamMenus`, reopening shows Settings, `CamAbout`, the orange icon, and the release
    format below.
 
-When a new app needs something CamKit lacks, add it to CamKit first, shaped from CamLid, then use it in the app.
+When an app needs something CamKit lacks, add it to CamKit first, shaped by these rules and Apple's guidelines, then
+use it in the app. A line that must differ from CamKit carries a `camkit-exempt: <reason>` comment that
+`check-source.sh` accepts; keep those rare and say why.
 

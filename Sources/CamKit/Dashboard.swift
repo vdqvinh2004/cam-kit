@@ -1,9 +1,9 @@
 import SwiftUI
 
-/// The menu bar dashboard, laid out like CamLid's (the reference): `CamDashboardHeader`, an update link, one
+/// The menu bar dashboard every Cam app with live controls uses: `CamDashboardHeader`, an update link, one
 /// `CamDashboardDetail` line, notices (`CamNoticeCard`), the main actions as `CamActionPill`s, then `CamMetricChip`s.
 public struct CamDashboard<Content: View>: View {
-    /// CamLid's popover width.
+    /// The popover width (first set for CamLid).
     public static var width: CGFloat { 390 }
     private let content: Content
 

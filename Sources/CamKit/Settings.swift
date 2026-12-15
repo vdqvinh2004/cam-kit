@@ -8,7 +8,7 @@ public enum CamSettings {
     public static let minimumSize = NSSize(width: 500, height: 360)
 }
 
-/// The Settings window, built like CamLid's (the reference): one hosting view that switches panes under a preference
+/// The Settings window every Cam app uses (DESIGN.md › App structure): one hosting view that switches panes under a preference
 /// `NSToolbar` with an icon and a label per pane. Not an `NSTabViewController`: it draws panes on another background
 /// and the grouped sections lose their fill. The window title is the pane name; minimise and zoom are off.
 @MainActor public final class CamSettingsWindow: NSObject, NSToolbarDelegate, NSWindowDelegate {

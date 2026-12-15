@@ -346,11 +346,32 @@ struct SharedStructureTests {
     @Test func theMainMenuHasAppEditAndWindow() {
         let handler = Handler()
         CamLanguage.$override.withValue(false) {
-            let menu = CamMenus.mainMenu(appName: "CamNotch", actions: actions(handler))
+            let menu = CamMenus.mainMenu(appName: "CamNotch", actions: actions(handler),
+                                         items: [CamMenus.item("Show Dashboard", action: nil, key: "d", target: nil)])
             #expect(menu.items.map(\.title) == ["CamNotch", "Edit", "Window"])
-            #expect(menu.items[1].submenu?.items.map(\.keyEquivalent) == ["z", "Z", "x", "c", "v", "a"])
+            // The macOS app menu order: About first, Quit last, the app's own items after Settings….
+            #expect(menu.items[0].submenu?.items.map { $0.isSeparatorItem ? "-" : $0.title } ==
+                    ["About CamNotch", "Check for Updates…", "-", "Settings…", "-", "Show Dashboard", "-", "Quit CamNotch"])
+            #expect(menu.items[1].submenu?.items.map(\.keyEquivalent) == ["z", "z", "x", "c", "v", "a"])
+            #expect(menu.items[1].submenu?.items[1].keyEquivalentModifierMask == [.command, .shift])
             #expect(menu.items[0].submenu?.items.contains { $0.keyEquivalent == "," && $0.action == #selector(Handler.settings) } == true)
         }
+    }
+
+    /// An app's own Quit replaces terminate(_:) in both menus; the shared items carry CamKit's identifiers.
+    @Test func anAppsQuitAndTheSharedIdentifiers() {
+        let handler = Handler()
+        let own = CamMenus.Actions(target: handler, settings: #selector(Handler.settings), checkForUpdates: #selector(Handler.check),
+                                   about: #selector(Handler.about), openUpdates: #selector(Handler.updates), quit: #selector(Handler.about))
+        let menu = CamMenus.statusMenu(appName: "CamLid", availableUpdate: "2.0.0", actions: own)
+        #expect(menu.items.last?.action == #selector(Handler.about) && menu.items.last?.target === handler)
+        #expect(menu.items.map { $0.accessibilityIdentifier() }.filter { !$0.isEmpty } ==
+                ["cam.menu.update", "cam.menu.settings", "cam.menu.updates", "cam.menu.about", "cam.menu.quit"])
+        let plain = CamMenus.statusMenu(appName: "cam-face", availableUpdate: nil, actions: actions(handler))
+        #expect(plain.items.last?.action == #selector(NSApplication.terminate(_:)) && plain.items.last?.target === NSApp)
+        CamMenus.installMainMenu(appName: "CamLid", actions: own)
+        #expect(NSApp.windowsMenu === NSApp.mainMenu?.items.last?.submenu)
+        CamLanguage.$override.withValue(false) { #expect(CamMenus.updateNote("2.0.0") == "update 2.0.0 available") }
     }
 
     @Test func theUpdateDotKeepsATemplateWithItsLabel() throws {
@@ -358,4 +379,27 @@ struct SharedStructureTests {
         let dotted = CamMenus.withUpdateDot(symbol)
         #expect(dotted.isTemplate && dotted.accessibilityDescription == "cam-face" && dotted.size == symbol.size)
     }
+}
+
+/// check-source.sh fails on code that does itself what CamKit does, names the CamKit way, and honours an exemption.
+@Test func theSourceCheckRefusesWhatCamKitDoes() throws {
+    let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+    try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+    let script = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("../../scripts/check-source.sh")
+    func run() throws -> (Int32, String) {
+        let process = Process(), pipe = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/bin/sh")
+        process.arguments = [script.path, folder.path]
+        process.standardOutput = pipe; process.standardError = pipe
+        try process.run(); process.waitUntilExit()
+        return (process.terminationStatus, String(decoding: pipe.fileHandleForReading.readDataToEndOfFile(), as: UTF8.self))
+    }
+    let file = folder.appendingPathComponent("App.swift")
+    try "let ok = CamLoginItem()\n".write(to: file, atomically: true, encoding: .utf8)
+    #expect(try run().0 == 0)
+    try "try SMAppService.mainApp.register()\ntypealias Tone = CamTone\n".write(to: file, atomically: true, encoding: .utf8)
+    let (status, output) = try run()
+    #expect(status == 1 && output.contains("CamLoginItem") && output.contains("not an alias"))
+    try "try SMAppService.mainApp.register()   // camkit-exempt: test\n".write(to: file, atomically: true, encoding: .utf8)
+    #expect(try run().0 == 0)
 }

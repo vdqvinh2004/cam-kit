@@ -3,10 +3,10 @@ import Observation
 import ServiceManagement
 import SwiftUI
 
-/// Launch at login, shaped from CamLid's login item controller: the state is always what macOS reports, never a stored
+/// Launch at login for every Cam app: the state is always what macOS reports, never a stored
 /// wish. A change that fails shows `error` until the next refresh.
 @MainActor @Observable public final class CamLoginItem {
-    public enum State: String, Sendable {
+    public enum State: String, CaseIterable, Sendable {
         case enabled, requiresApproval, notRegistered, notFound, error
     }
 
@@ -55,7 +55,13 @@ import SwiftUI
     }
 
     /// The line Settings shows under the toggle, or nil when the toggle says it all.
-    public var note: String? {
+    public var note: String? { Self.note(for: state) }
+
+    /// Whether the note comes with a button to System Settings › General › Login Items.
+    public var offersSettings: Bool { Self.offersSettings(for: state) }
+
+    /// The note for a state, for an app whose Settings run in another process (CamLid) and get only the state.
+    public static func note(for state: State) -> String? {
         switch state {
         case .enabled, .notRegistered: nil
         case .requiresApproval: kitText("Approval required in System Settings › General › Login Items.")
@@ -64,8 +70,7 @@ import SwiftUI
         }
     }
 
-    /// Whether the note comes with a button to System Settings › General › Login Items.
-    public var offersSettings: Bool { state == .requiresApproval || state == .error }
+    public static func offersSettings(for state: State) -> Bool { state == .requiresApproval || state == .error }
 }
 
 private enum CamLoginItemError: Error { case unbundled }
@@ -83,19 +88,31 @@ public struct CamLoginItemStatus<Extra: View>: View {
 
     public var body: some View {
         Group {
-            if let note = item.note {
-                Text(note).font(.caption).foregroundStyle(.secondary)
-                    .accessibilityIdentifier("cam.settings.launchAtLoginNote")
-            }
-            if item.offersSettings {
-                Button(kitText("Open Login Items")) { SMAppService.openSystemSettingsLoginItems() }
-                    .accessibilityIdentifier("cam.settings.openLoginItems")
-            }
+            CamLoginItemNote(state: item.state)
             extra
         }
         .onAppear { item.refresh() }
         .onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             item.refresh()
+        }
+    }
+}
+
+/// The note for a login item state and, when it helps, the button to Login Items. `CamLoginItemStatus` shows it; an
+/// app whose Settings get only the state from another process (CamLid) shows it directly.
+public struct CamLoginItemNote: View {
+    private let state: CamLoginItem.State
+
+    public init(state: CamLoginItem.State) { self.state = state }
+
+    public var body: some View {
+        if let note = CamLoginItem.note(for: state) {
+            Text(note).font(.caption).foregroundStyle(.secondary)
+                .accessibilityIdentifier("cam.settings.launchAtLoginNote")
+        }
+        if CamLoginItem.offersSettings(for: state) {
+            Button(kitText("Open Login Items")) { SMAppService.openSystemSettingsLoginItems() }
+                .accessibilityIdentifier("cam.settings.openLoginItems")
         }
     }
 }
