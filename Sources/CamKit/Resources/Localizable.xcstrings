@@ -82,6 +82,16 @@
         }
       }
     },
+    "About %@": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giới thiệu %@"
+          }
+        }
+      }
+    },
     "Activity": {
       "localizations": {
         "vi": {
@@ -108,6 +118,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Áp dụng ngay. Theo hệ thống nghĩa là theo ngôn ngữ của macOS."
+          }
+        }
+      }
+    },
+    "Approval required in System Settings › General › Login Items.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần chấp thuận trong Cài đặt hệ thống › Cài đặt chung › Mục đăng nhập."
           }
         }
       }
@@ -172,6 +192,16 @@
         }
       }
     },
+    "Check for Updates…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiểm tra cập nhật…"
+          }
+        }
+      }
+    },
     "Check for new releases once a day": {
       "localizations": {
         "vi": {
@@ -212,6 +242,26 @@
         }
       }
     },
+    "Close Window": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đóng cửa sổ"
+          }
+        }
+      }
+    },
+    "Copy": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sao chép"
+          }
+        }
+      }
+    },
     "Couldn’t check for updates": {
       "localizations": {
         "vi": {
@@ -228,6 +278,26 @@
           "stringUnit": {
             "state": "translated",
             "value": "Không cài được bản cập nhật"
+          }
+        }
+      }
+    },
+    "Couldn’t update login startup. Check Login Items in System Settings and retry.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không cập nhật được việc mở khi đăng nhập. Hãy kiểm tra Mục đăng nhập trong Cài đặt hệ thống rồi thử lại."
+          }
+        }
+      }
+    },
+    "Cut": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cắt"
           }
         }
       }
@@ -268,6 +338,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Tải bản phát hành, kiểm tra, rồi thay %@ và khởi động lại"
+          }
+        }
+      }
+    },
+    "Edit": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sửa"
           }
         }
       }
@@ -402,6 +482,16 @@
         }
       }
     },
+    "Open Login Items": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở Mục đăng nhập"
+          }
+        }
+      }
+    },
     "Open Releases": {
       "localizations": {
         "vi": {
@@ -418,6 +508,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Mở trang bản phát hành GitHub của dự án trong trình duyệt"
+          }
+        }
+      }
+    },
+    "Paste": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dán"
           }
         }
       }
@@ -458,6 +558,36 @@
           "stringUnit": {
             "state": "translated",
             "value": "Hãy kết nối lại internet rồi thử lại. Phiên bản đã cài của bạn không đổi."
+          }
+        }
+      }
+    },
+    "Redo": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Làm lại"
+          }
+        }
+      }
+    },
+    "Select All": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chọn tất cả"
+          }
+        }
+      }
+    },
+    "Settings…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cài đặt…"
           }
         }
       }
@@ -522,6 +652,16 @@
         }
       }
     },
+    "Undo": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hoàn tác"
+          }
+        }
+      }
+    },
     "Update available": {
       "localizations": {
         "vi": {
@@ -552,6 +692,16 @@
         }
       }
     },
+    "Update to %@…": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cập nhật lên %@…"
+          }
+        }
+      }
+    },
     "Updates unavailable": {
       "localizations": {
         "vi": {
@@ -572,12 +722,32 @@
         }
       }
     },
+    "Window": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cửa sổ"
+          }
+        }
+      }
+    },
     "You’re up to date": {
       "localizations": {
         "vi": {
           "stringUnit": {
             "state": "translated",
             "value": "Bạn đang dùng bản mới nhất"
+          }
+        }
+      }
+    },
+    "macOS can’t find this app for login startup. Install a signed build and retry.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "macOS không tìm thấy app này để mở khi đăng nhập. Hãy cài bản đã ký rồi thử lại."
           }
         }
       }

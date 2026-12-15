@@ -79,8 +79,9 @@ Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
   `CamMetricChip`), showing only what the person needs now; apps share the parts and colours, not the layout (owner,
   2026-12-08). Right-click or Control-click opens the menu: the app's main actions, Settings…, Activity or log, Check
   for Updates…, About, Quit. Without a dashboard (cam-face), any click opens that menu, kept short: Settings…,
-  Activity…, Check for Updates…, About, then Quit.
-  Opening the app again while it runs shows Settings. An app may offer **Show in menu bar** (General › App, on by
+  Activity…, Check for Updates…, About, then Quit. `CamMenus.statusMenu` builds that menu, `CamMenus.mainMenu` the app,
+  Edit and Window menus shown while a window is active, and `CamMenus.withUpdateDot` the icon's update dot.
+  Opening the app again while it runs shows Settings (`applicationShouldHandleReopen`). An app may offer **Show in menu bar** (General › App, on by
   default): off hides the icon, and opening the app again is then the way back to Settings.
 - **Settings** is a native preference window (Command-comma) with a toolbar, an icon and a label per pane, General
   first and Updates last. The window title is the pane name, and the last pane is kept. Changes apply at once; there
@@ -88,7 +89,7 @@ Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
   that switches panes under an `NSToolbar` (not an `NSTabViewController`, which draws panes on another background and
   drops the section fill). Panes, the shared sections and the window size come from CamKit, so two apps never draw
   Settings differently; an app writes only its own sections.
-- **General** holds the app's own general choices, then App (`CamAppSection`: Language and Launch at login). Quit
+- **General** holds the app's own general choices, then App (`CamAppSection`: Language and Launch at login, read from macOS through `CamLoginItem`). Quit
   belongs to the menu bar menu. Only an app that can hide its menu bar icon (`CamMenuBarChoice`) also has **Quit** in
   Settings, as the last General section with one line on what stops, since a hidden icon takes its menu's Quit with
   it (owner decision, 2026-12-13).
@@ -155,7 +156,7 @@ A new Cam app is not finished until each line holds. cam-face 1.2.0 missed the f
 CamLid while it used CamKit.
 
 1. Settings is a `CamSettingsWindow`; every pane is a `CamSettingsPane`; General ends with `CamAppSection` (with
-   `CamMenuBarChoice` only when the icon can be hidden, which adds Quit); Updates is `CamUpdatesSettings` with
+   `CamLoginItem`, and `CamMenuBarChoice` only when the icon can be hidden, which adds Quit); Updates is `CamUpdatesSettings` with
    `CamUpdatesView`. No `NSTabViewController`, no own `Form` wrapper, no own window size.
 2. No dashboard unless the app needs live controls; then the menu opens on any click. A dashboard is a
    `CamDashboard` built only from CamKit parts and `CamTone` colours, with no own paddings, widths, pill or chip
@@ -167,7 +168,7 @@ CamLid while it used CamKit.
 5. Text goes through `CamLanguage` with Vietnamese for every key; CamKit's own text comes from CamKit.
 6. The Apple standards above hold: nested corners concentric (container − inset), meaningful custom shapes outlined
    under Increase Contrast, motion and transparency reduced on request, no state by colour alone.
-7. Menu bar app (`LSUIElement`), the right-click menu and app menu above, `CamAbout`, the orange icon, and the release
+7. Menu bar app (`LSUIElement`), the right-click menu and app menu above from `CamMenus`, reopening shows Settings, `CamAbout`, the orange icon, and the release
    format below.
 
 When a new app needs something CamKit lacks, add it to CamKit first, shaped from CamLid, then use it in the app.

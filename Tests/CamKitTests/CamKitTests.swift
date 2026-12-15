@@ -268,3 +268,94 @@ struct SharedStructureTests {
     #expect(!plain.offersQuit)
     #expect(hideable.offersQuit)
 }
+
+@Suite("Login item")
+@MainActor struct LoginItemTests {
+    private struct Refused: Error {}
+
+    /// The state is what macOS reports after a change; a failed change reads `error` with a way to Login Items.
+    @Test func theStateFollowsMacOSAndAFailureSaysSo() {
+        var status = CamLoginItem.State.notRegistered
+        var refuse = false
+        let item = CamLoginItem(status: { status }, register: { if refuse { throw Refused() }; status = .requiresApproval },
+                                unregister: { status = .notRegistered })
+        #expect(!item.isOn && item.note == nil && !item.offersSettings)
+        item.set(true)
+        #expect(item.state == .requiresApproval && item.isOn && item.offersSettings)
+        CamLanguage.$override.withValue(false) { #expect(item.note?.contains("Login Items") == true) }
+        status = .enabled
+        item.refresh()
+        #expect(item.isOn && item.note == nil)
+        item.set(false)
+        #expect(item.state == .notRegistered && !item.isOn)
+        refuse = true
+        item.set(true)
+        #expect(item.state == .error && item.offersSettings && item.note != nil)
+        item.refresh()
+        #expect(item.state == .notRegistered)
+    }
+
+    /// The App section reads its toggle from the login item.
+    @Test func theAppSectionTogglesTheLoginItem() {
+        var status = CamLoginItem.State.notRegistered
+        let item = CamLoginItem(status: { status }, register: { status = .enabled }, unregister: { status = .notRegistered })
+        _ = CamAppSection(language: .constant(.system), loginItem: item, launchHelp: "")
+        item.set(true)
+        #expect(item.isOn)
+    }
+}
+
+@Suite("Menus")
+@MainActor struct MenuTests {
+    private final class Handler: NSObject {
+        @objc func settings() {}
+        @objc func check() {}
+        @objc func about() {}
+        @objc func updates() {}
+    }
+
+    private func actions(_ handler: Handler) -> CamMenus.Actions {
+        CamMenus.Actions(target: handler, settings: #selector(Handler.settings), checkForUpdates: #selector(Handler.check),
+                         about: #selector(Handler.about), openUpdates: #selector(Handler.updates))
+    }
+
+    /// DESIGN.md › App structure: Update to x.y.z… while a release waits, main actions, Settings…, Activity, Check for
+    /// Updates…, About, Quit, in that order and in the chosen language.
+    @Test func theStatusMenuListsTheSharedItemsInOrder() {
+        let handler = Handler()
+        CamLanguage.$override.withValue(false) {
+            let activity = CamMenus.item("Activity…", action: nil, target: nil)
+            let add = CamMenus.item("Add Files…", action: nil, target: nil)
+            let menu = CamMenus.statusMenu(appName: "cam-face", availableUpdate: "1.2.0", actions: actions(handler),
+                                           leading: [add], afterSettings: [activity])
+            #expect(menu.items.map { $0.isSeparatorItem ? "-" : $0.title } ==
+                    ["Update to 1.2.0…", "-", "Add Files…", "-", "Settings…", "Activity…", "Check for Updates…",
+                     "About cam-face", "-", "Quit cam-face"])
+            #expect(menu.items[0].action == #selector(Handler.updates) && menu.items[0].target === handler)
+            #expect(menu.items.last?.keyEquivalent == "q" && menu.items[4].keyEquivalent == ",")
+            let plain = CamMenus.statusMenu(appName: "CamNotch", availableUpdate: nil, actions: actions(handler))
+            #expect(plain.items.first?.title == "Settings…")
+        }
+        CamLanguage.$override.withValue(true) {
+            let menu = CamMenus.statusMenu(appName: "CamNotch", availableUpdate: nil, actions: actions(handler))
+            #expect(menu.items.map(\.title).contains("Giới thiệu CamNotch"))
+        }
+    }
+
+    /// The main menu has the app menu, Edit (so text fields copy and paste) and Window.
+    @Test func theMainMenuHasAppEditAndWindow() {
+        let handler = Handler()
+        CamLanguage.$override.withValue(false) {
+            let menu = CamMenus.mainMenu(appName: "CamNotch", actions: actions(handler))
+            #expect(menu.items.map(\.title) == ["CamNotch", "Edit", "Window"])
+            #expect(menu.items[1].submenu?.items.map(\.keyEquivalent) == ["z", "Z", "x", "c", "v", "a"])
+            #expect(menu.items[0].submenu?.items.contains { $0.keyEquivalent == "," && $0.action == #selector(Handler.settings) } == true)
+        }
+    }
+
+    @Test func theUpdateDotKeepsATemplateWithItsLabel() throws {
+        let symbol = try #require(NSImage(systemSymbolName: "faceid", accessibilityDescription: "cam-face"))
+        let dotted = CamMenus.withUpdateDot(symbol)
+        #expect(dotted.isTemplate && dotted.accessibilityDescription == "cam-face" && dotted.size == symbol.size)
+    }
+}
