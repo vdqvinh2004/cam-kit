@@ -1,6 +1,6 @@
 # CamKit
 
-The shared package of the Cam Group apps (CamLid, cam-face and any later one). Read [DESIGN.md](DESIGN.md) first.
+The shared package of the Cam Group apps (CamLid, CamNotch, cam-face and any later one). Read [DESIGN.md](DESIGN.md) first.
 
 - CamLid's look is the reference (owner decision, 2026-12-08). Shape every shared view from CamLid; never change CamLid
   to match another app. Settings matches CamLid exactly. A dashboard is optional (cam-face has none: any click opens a
