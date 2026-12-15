@@ -80,7 +80,7 @@ Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
   CamKit parts and tones (`CamStatusLabel` or `CamDashboardHeader`, `CamNoticeCard`, `CamActionPill`,
   `CamMetricChip`), showing only what the person needs now; apps share the parts and colours, not the layout (owner,
   2026-12-08). Right-click or Control-click opens the menu: the app's main actions, Settings…, Activity or log, Check
-  for Updates…, About, Quit. Without a dashboard (cam-face), any click opens that menu, kept short: Settings…,
+  for Updates…, About, Quit. Without a dashboard (CamFace), any click opens that menu, kept short: Settings…,
   Activity…, Check for Updates…, About, then Quit. `CamMenus.statusMenu` builds that menu, `CamMenus.mainMenu` the app,
   Edit and Window menus shown while a window is active, and `CamMenus.withUpdateDot` the icon's update dot.
   Opening the app again while it runs shows Settings (`applicationShouldHandleReopen`). An app may offer **Show in menu bar** (General › App, on by
@@ -104,7 +104,7 @@ Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
 - **App menu**: About, Check for Updates…, Settings…, then Quit. Standard shortcuts only.
 - **Language**: English and Vietnamese. Keys are the English text; each bundle's `Localizable.xcstrings` holds the
   Vietnamese. `CamLanguage` is the one switch for the app and CamKit together.
-- **Icon**: an orange (*cam*) with the app's own idea on or in it (CamLid: the lid lifted open; cam-face: the Face ID
+- **Icon**: an orange (*cam*) with the app's own idea on or in it (CamLid: the lid lifted open; CamFace: the Face ID
   mark), on a cream tile in Light and a night tile with stars in Dark. An Icon Composer `.icon`, drawn by a script with
   the shared peel, leaf and tiles (first drawn for CamLid: `scripts/make-app-icon.swift`). No text.
 
@@ -154,7 +154,7 @@ Rules:
 
 ## New app checklist
 
-No Cam app, new or existing, is finished until each line holds. cam-face 1.2.0 missed the first four and looked
+No Cam app, new or existing, is finished until each line holds. CamFace 1.2.0 missed the first four and looked
 different from the others while it used CamKit.
 
 1. Settings is a `CamSettingsWindow`; every pane is a `CamSettingsPane`; General ends with `CamAppSection` (with

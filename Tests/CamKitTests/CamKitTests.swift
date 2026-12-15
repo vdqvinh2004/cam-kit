@@ -3,7 +3,7 @@ import SwiftUI
 import Testing
 @testable import CamKit
 
-private let identity = CamAppIdentity(name: "cam-face", bundleName: "CamFace.app", bundleIdentifier: "local.camface.app",
+private let identity = CamAppIdentity(name: "CamFace", bundleName: "CamFace.app", bundleIdentifier: "local.camface.app",
                                       repository: "owner/cam-face", assetPrefix: "CamFace", folderName: "cam-face")
 
 /// Canned `codesign` answers: whether the signature verifies, and the designated requirement it names.
@@ -202,7 +202,7 @@ struct LanguageTests {
         #expect(CamLanguage.text("Check for Updates", bundle: .module, vietnamese: false) == "Check for Updates")
         CamLanguage.$override.withValue(true) {
             #expect(kitTextf("Update to %@", "1.1.0") == "Cập nhật lên 1.1.0")
-            #expect(kitTextf("Quit %@", "cam-face") == "Thoát cam-face")
+            #expect(kitTextf("Quit %@", "CamFace") == "Thoát CamFace")
         }
     }
 
@@ -264,7 +264,7 @@ struct SharedStructureTests {
 @MainActor @Test func settingsOffersQuitOnlyWhenTheMenuBarIconCanBeHidden() {
     let plain = CamAppSection(language: .constant(.system), launchAtLogin: .constant(false), launchHelp: "")
     let hideable = CamAppSection(language: .constant(.system), launchAtLogin: .constant(false), launchHelp: "",
-                                 showInMenuBar: CamMenuBarChoice(appName: "cam-face", shown: .constant(true), quitNote: "", quit: {}))
+                                 showInMenuBar: CamMenuBarChoice(appName: "CamFace", shown: .constant(true), quitNote: "", quit: {}))
     #expect(!plain.offersQuit)
     #expect(hideable.offersQuit)
 }
@@ -326,11 +326,11 @@ struct SharedStructureTests {
         CamLanguage.$override.withValue(false) {
             let activity = CamMenus.item("Activity…", action: nil, target: nil)
             let add = CamMenus.item("Add Files…", action: nil, target: nil)
-            let menu = CamMenus.statusMenu(appName: "cam-face", availableUpdate: "1.2.0", actions: actions(handler),
+            let menu = CamMenus.statusMenu(appName: "CamFace", availableUpdate: "1.2.0", actions: actions(handler),
                                            leading: [add], afterSettings: [activity])
             #expect(menu.items.map { $0.isSeparatorItem ? "-" : $0.title } ==
                     ["Update to 1.2.0…", "-", "Add Files…", "-", "Settings…", "Activity…", "Check for Updates…",
-                     "About cam-face", "-", "Quit cam-face"])
+                     "About CamFace", "-", "Quit CamFace"])
             #expect(menu.items[0].action == #selector(Handler.updates) && menu.items[0].target === handler)
             #expect(menu.items.last?.keyEquivalent == "q" && menu.items[4].keyEquivalent == ",")
             let plain = CamMenus.statusMenu(appName: "CamNotch", availableUpdate: nil, actions: actions(handler))
@@ -367,7 +367,7 @@ struct SharedStructureTests {
         #expect(menu.items.last?.action == #selector(Handler.about) && menu.items.last?.target === handler)
         #expect(menu.items.map { $0.accessibilityIdentifier() }.filter { !$0.isEmpty } ==
                 ["cam.menu.update", "cam.menu.settings", "cam.menu.updates", "cam.menu.about", "cam.menu.quit"])
-        let plain = CamMenus.statusMenu(appName: "cam-face", availableUpdate: nil, actions: actions(handler))
+        let plain = CamMenus.statusMenu(appName: "CamFace", availableUpdate: nil, actions: actions(handler))
         #expect(plain.items.last?.action == #selector(NSApplication.terminate(_:)) && plain.items.last?.target === NSApp)
         CamMenus.installMainMenu(appName: "CamLid", actions: own)
         #expect(NSApp.windowsMenu === NSApp.mainMenu?.items.last?.submenu)
@@ -375,9 +375,9 @@ struct SharedStructureTests {
     }
 
     @Test func theUpdateDotKeepsATemplateWithItsLabel() throws {
-        let symbol = try #require(NSImage(systemSymbolName: "faceid", accessibilityDescription: "cam-face"))
+        let symbol = try #require(NSImage(systemSymbolName: "faceid", accessibilityDescription: "CamFace"))
         let dotted = CamMenus.withUpdateDot(symbol)
-        #expect(dotted.isTemplate && dotted.accessibilityDescription == "cam-face" && dotted.size == symbol.size)
+        #expect(dotted.isTemplate && dotted.accessibilityDescription == "CamFace" && dotted.size == symbol.size)
     }
 }
 

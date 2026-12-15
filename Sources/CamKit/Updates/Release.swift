@@ -3,7 +3,7 @@ import Foundation
 
 /// Who is updating: the names, identifier and GitHub repository of one Cam app.
 public struct CamAppIdentity: Equatable, Sendable {
-    /// The name shown in text, such as "CamLid" or "cam-face".
+    /// The name shown in text, such as "CamLid" or "CamFace".
     public let name: String
     /// The app bundle's file name, such as "CamLid.app".
     public let bundleName: String
