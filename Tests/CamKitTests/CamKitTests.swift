@@ -184,6 +184,19 @@ struct ControllerTests {
         controller.setAutomaticChecks(false)
     }
 
+    @Test func automaticChecksAreOnUntilTheUserTurnsThemOff() {
+        let preferences = MemoryPreferences()
+        func make() -> UpdateController {
+            UpdateController(identity: identity, safety: { UpdateSafety() }, makeDriver: { FixedFeed(.current) },
+                             defaults: preferences, currentVersion: "1.0.0")
+        }
+        let fresh = make()
+        #expect(fresh.automaticChecks && fresh.isScheduled)
+        fresh.setAutomaticChecks(false)
+        let relaunched = make() // the user's off is kept
+        #expect(!relaunched.automaticChecks && !relaunched.isScheduled)
+    }
+
     @Test func anOldSnapshotWithoutWaitingStillDecodes() throws {
         let old = Data(#"{"phase":"available","reason":"updateAvailable","version":"1.1.0"}"#.utf8)
         let snapshot = try JSONDecoder().decode(UpdateSnapshot.self, from: old)

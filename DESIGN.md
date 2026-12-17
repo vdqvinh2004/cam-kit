@@ -112,8 +112,10 @@ Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
 
 All Cam apps update the same way (CamLid specs 021 and 026):
 
-1. **Check** asks the GitHub releases API of the app's repository. Nothing is downloaded. Automatic checks are off by
-   default and run at most once a day.
+1. **Check** asks the GitHub releases API of the app's repository. Nothing is downloaded. Automatic checks are **on by
+   default in every Cam app** (owner rule, 2026-12-17) and run at most once a day. Only the user's own choice in
+   Settings › Updates turns them off, and that choice is kept; an app never ships them off or turns them off for the
+   user.
 2. **Update to X** appears for a newer release that has `<Prefix>-<version>-macos-arm64.zip` and its `.sha256`.
    One confirmation alert, then the zip is downloaded without cookies or an account.
 3. Before anything changes: the SHA-256 must match, `codesign --verify --deep --strict` must pass, the signer's leaf

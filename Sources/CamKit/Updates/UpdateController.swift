@@ -44,7 +44,7 @@ public struct UpdateSafety: Equatable, Sendable {
 /// only after the release has been checked.
 @MainActor public final class UpdateController: ObservableObject {
     @Published public private(set) var snapshot: UpdateSnapshot
-    /// The once-a-day check. Off by default, and an upgrade never turns it on.
+    /// The once-a-day check. On by default in every Cam app (DESIGN.md › Updates); only the user's own choice turns it off.
     @Published public private(set) var automaticChecks: Bool
     public let identity: CamAppIdentity
     public let currentVersion: String
@@ -89,7 +89,7 @@ public struct UpdateSafety: Equatable, Sendable {
         automaticChecksKey = "\(identity.assetPrefix)AutomaticUpdateChecks"
         lastRequestKey = "\(identity.assetPrefix)LastUpdateRequest"
         snapshot = UpdateSnapshot(phase: .ready, reason: "manualCheckReady")
-        automaticChecks = defaults.bool(forKey: automaticChecksKey)
+        automaticChecks = defaults.object(forKey: automaticChecksKey) as? Bool ?? true
         if automaticChecks { scheduleTimer() }
     }
 

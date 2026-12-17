@@ -6,7 +6,7 @@ the menus, launch at login, the About panel, and updates from GitHub releases. U
 CamLid included. `scripts/check-source.sh Sources` checks an app's code and `scripts/check-app.sh App.app` a built app.
 
 ```swift
-.package(url: "https://github.com/vdqvinh2004/cam-kit", exact: "0.7.0")
+.package(url: "https://github.com/vdqvinh2004/cam-kit", exact: "0.8.0")
 ```
 
 ```swift
