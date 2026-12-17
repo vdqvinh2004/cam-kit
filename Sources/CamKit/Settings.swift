@@ -144,7 +144,7 @@ extension CamSettingsPane where Footer == EmptyView {
 }
 
 /// An app whose menu bar icon can be hidden: the Show in menu bar toggle, and Quit in Settings, the one place left to
-/// quit from once the icon (and its menu's Quit) is gone. An app without this choice quits from its menu bar menu only.
+/// quit from once the icon (and its menu's Quit) is gone. A document app uses its standard app menu to quit.
 public struct CamMenuBarChoice {
     public let appName: String
     public let shown: Binding<Bool>
@@ -160,9 +160,9 @@ public struct CamMenuBarChoice {
     }
 }
 
-/// Settings › General › App: language, launch at login and, when the app offers it, Show in menu bar (off hides the
-/// icon; opening the app again shows Settings) followed by Quit. `status` holds the app's own login item
-/// notes.
+/// Settings › General › App: language and launch at login. A menu bar app can also offer Show in menu bar (off hides
+/// the icon; reopening shows Settings) followed by Quit. Omit `showInMenuBar` for a document app.
+/// `status` holds the app's own login item notes.
 public struct CamAppSection<Status: View>: View {
     @Binding private var language: CamLanguageChoice
     @Binding private var launchAtLogin: Bool

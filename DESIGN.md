@@ -64,7 +64,7 @@ Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
 | `CamUpdatesView` | the update status, check and install |
 | `CamSettingsPane` | every Settings pane: a grouped Form in a scroll view (`cam.settings.scroll`), the same size and contrast in every app; an optional footer stays below the scroll view |
 | `CamSettingsWindow` | the Settings window: one hosting view under a preference `NSToolbar`, title = pane name; `onSelect` reports a toolbar pick, `shouldClose` can keep the window open |
-| `CamAppSection` | General › App: Language, Launch at login, plus the app's login notes; with a `CamMenuBarChoice`, Show in menu bar and then Quit, with one line on what stops |
+| `CamAppSection` | General › App: Language, Launch at login, plus the app's login notes; menu bar apps with a `CamMenuBarChoice` add Show in menu bar and then Quit, with one line on what stops |
 | `CamUpdatesSettings` | Settings › Updates: the status, Installed version and the daily check |
 | `CamSettings` | the Settings window size (580 × 700) and its smallest size (500 × 360) |
 | `CamDashboard` | the menu bar dashboard frame: 390 pt wide, padding 10, spacing 8; the content is the app's |
@@ -74,7 +74,8 @@ Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
 
 ## App structure
 
-- **Menu bar**: a Cam app that works in the background lives in the menu bar, with no Dock icon (`LSUIElement`). Its
+- **Menu bar (`CamAppKind`: `menubar` or absent)**: a Cam app that works in the background lives in the menu bar,
+  with no Dock icon (`LSUIElement` is `true`). Its
   SF Symbol template icon shows the state, with words for VoiceOver and the tooltip. A dashboard is optional and only
   for an app that needs live controls (CamLid: sessions). With one, left-click opens it: a `CamDashboard` built from
   CamKit parts and tones (`CamStatusLabel` or `CamDashboardHeader`, `CamNoticeCard`, `CamActionPill`,
@@ -85,25 +86,35 @@ Sources: [HIG](https://developer.apple.com/design/human-interface-guidelines/),
   Edit and Window menus shown while a window is active, and `CamMenus.withUpdateDot` the icon's update dot.
   Opening the app again while it runs shows Settings (`applicationShouldHandleReopen`). An app may offer **Show in menu bar** (General › App, on by
   default): off hides the icon, and opening the app again is then the way back to Settings.
+- **Document (`CamAppKind`: `document`)**: a regular Dock app such as CamStudio opens and reopens document windows
+  using SwiftUI `DocumentGroup` as its first scene. No status item, utility dashboard, or reopen-to-Settings override.
+  Omit `LSUIElement` or set it to Boolean `false`. Register the app's format with nonempty `CFBundleDocumentTypes`
+  and `UTExportedTypeDeclarations` arrays in Info.plist; use the same type identifier in the document code.
+  Add `CamMenus.DocumentCommands` to `DocumentGroup` with `.commands`. Wire About to `CamAbout.show`, Check for
+  Updates… to the update check and Updates pane, and Settings… (Command-comma) to the shared Settings window.
+  Do not install `CamMenus.mainMenu` or a second Settings command. SwiftUI and macOS retain File, Edit, Window,
+  and native Quit, including document and focused-window behavior.
 - **Settings** is a native preference window (Command-comma) with a toolbar, an icon and a label per pane, General
   first and Updates last. The window title is the pane name, and the last pane is kept. Changes apply at once; there
   is no Save button. Validation appears beside its control. `CamSettingsWindow` is one hosting view
   that switches panes under an `NSToolbar` (not an `NSTabViewController`, which draws panes on another background and
   drops the section fill). Panes, the shared sections and the window size come from CamKit, so two apps never draw
   Settings differently; an app writes only its own sections.
-- **General** holds the app's own general choices, then App (`CamAppSection`: Language and Launch at login, read from macOS through `CamLoginItem`). Quit
-  belongs to the menu bar menu. Only an app that can hide its menu bar icon (`CamMenuBarChoice`) also has **Quit** in
-  Settings, as the last General section with one line on what stops, since a hidden icon takes its menu's Quit with
-  it (owner decision, 2026-12-13).
+- **General** holds the app's own general choices, then App (`CamAppSection`: Language and Launch at login, read
+  from macOS through `CamLoginItem`). Document apps omit `showInMenuBar` and quit from the native app menu. Only a
+  menu bar app that can hide its icon (`CamMenuBarChoice`) also has **Quit** in Settings, as the last General section
+  with one line on what stops, since a hidden icon takes its menu's Quit with it (owner decision, 2026-12-13).
 - **About** is the standard macOS About panel (`CamAbout.show`): icon, name, version and copyright from the bundle,
   one sentence and the GitHub link as credits.
 - **Build**: link against the current macOS SDK, as Xcode does. SwiftPM stamps the deployment target as the SDK
   version, and macOS then draws SwiftUI in its old compatibility style (outlined Form sections, other contrast); pass
   `-Xlinker -platform_version -Xlinker macos -Xlinker <min> -Xlinker $(xcrun --show-sdk-version)`. Every build and
   release runs `scripts/check-app.sh <App.app>`, which fails on this and on the other rules the compiler cannot see.
-- **App menu**: About, Check for Updates…, Settings…, then Quit. Standard shortcuts only.
+- **App menu**: About, Check for Updates…, Settings…, then Quit, with standard system items retained in document
+  apps. Standard shortcuts only.
 - **Language**: English and Vietnamese. Keys are the English text; each bundle's `Localizable.xcstrings` holds the
-  Vietnamese. `CamLanguage` is the one switch for the app and CamKit together.
+  Vietnamese. `CamLanguage` is the one switch for the app and CamKit together; native document commands follow the
+  system's language.
 - **Icon**: an orange (*cam*) with the app's own idea on or in it (CamLid: the lid lifted open; CamFace: the Face ID
   mark), on a cream tile in Light and a night tile with stars in Dark. An Icon Composer `.icon`, drawn by a script with
   the shared peel, leaf and tiles (first drawn for CamLid: `scripts/make-app-icon.swift`). No text.
@@ -162,9 +173,9 @@ different from the others while it used CamKit.
 1. Settings is a `CamSettingsWindow`; every pane is a `CamSettingsPane`; General ends with `CamAppSection` (with
    `CamLoginItem`, and `CamMenuBarChoice` only when the icon can be hidden, which adds Quit); Updates is `CamUpdatesSettings` with
    `CamUpdatesView`. No `NSTabViewController`, no own `Form` wrapper, no own window size.
-2. No dashboard unless the app needs live controls; then the menu opens on any click. A dashboard is a
-   `CamDashboard` built only from CamKit parts and `CamTone` colours, with no own paddings, widths, pill or chip
-   styles, and its content is the app's own and minimal.
+2. Only a menu bar app with live controls needs a dashboard; otherwise the status menu opens on any click. A
+   dashboard is a `CamDashboard` built only from CamKit parts and `CamTone` colours, with no own paddings, widths,
+   pill or chip styles, and its content is the app's own and minimal.
 3. The build stamps the current SDK, and `scripts/check-app.sh` passes on the built app in the build script and in the
    release script.
 4. `scripts/check-source.sh` passes on the app's sources in the build script and in the release script. Settings and
@@ -173,8 +184,15 @@ different from the others while it used CamKit.
 5. Text goes through `CamLanguage` with Vietnamese for every key; CamKit's own text comes from CamKit.
 6. The Apple standards above hold: nested corners concentric (container − inset), meaningful custom shapes outlined
    under Increase Contrast, motion and transparency reduced on request, no state by colour alone.
-7. Menu bar app (`LSUIElement`), the right-click menu and app menu above from `CamMenus`, reopening shows Settings, `CamAbout`, the orange icon, and the release
-   format below.
+7. The app passes its kind's checklist below. Both kinds use `CamAbout`, the orange icon, the release format above,
+   and daily update checks on by default.
+   - **Menu bar**: `CamAppKind` absent or `menubar`, `LSUIElement` true, status and app menus from `CamMenus`.
+     Reopening shows Settings.
+   - **Document**: `CamAppKind` is `document`, `LSUIElement` absent or false, and both document registration arrays
+     are populated. No status item, menu bar choice, or Quit in Settings. Verify Finder opens the registered format;
+     File › New/Open/Save, Edit › Undo/Redo, and Window commands target the right window with two documents open.
+     Verify native Quit respects unsaved changes, reopening follows the normal document lifecycle, and the app-menu
+     About, Check for Updates…, and Command-comma Settings commands work.
 
 When an app needs something CamKit lacks, add it to CamKit first, shaped by these rules and Apple's guidelines, then
 use it in the app. A line that must differ from CamKit carries a `camkit-exempt: <reason>` comment that

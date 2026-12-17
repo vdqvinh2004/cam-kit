@@ -1,8 +1,39 @@
 import AppKit
+import SwiftUI
 
-/// The menus of a Cam menu bar app (DESIGN.md › App structure), so every app lists the same items in the same order
-/// and words: the status item's menu, the main menu shown while one of its windows is active, and the update dot.
+/// Shared Cam app menus (DESIGN.md › App structure). Menu bar apps use the AppKit menus and update dot;
+/// SwiftUI document apps add `DocumentCommands` to their scene instead of installing a main menu.
 @MainActor public enum CamMenus {
+    /// App-menu commands for a SwiftUI `DocumentGroup`. File, Edit, Window and Quit stay native.
+    public struct DocumentCommands: Commands {
+        private let appName: String
+        private let onAbout: () -> Void
+        private let onCheckForUpdates: () -> Void
+        private let onSettings: () -> Void
+
+        public init(appName: String, onAbout: @escaping () -> Void, onCheckForUpdates: @escaping () -> Void,
+                    onSettings: @escaping () -> Void) {
+            self.appName = appName
+            self.onAbout = onAbout
+            self.onCheckForUpdates = onCheckForUpdates
+            self.onSettings = onSettings
+        }
+
+        public var body: some Commands {
+            CommandGroup(replacing: .appInfo) { appInfoItems }
+            CommandGroup(replacing: .appSettings) { settingsItem }
+        }
+
+        @ViewBuilder var appInfoItems: some View {
+            Button(kitTextf("About %@", appName), action: onAbout)
+            Button(kitText("Check for Updates…"), action: onCheckForUpdates)
+        }
+
+        var settingsItem: some View {
+            Button(kitText("Settings…"), action: onSettings).keyboardShortcut(",")
+        }
+    }
+
     /// The app's handlers for the shared items. `openUpdates` shows Settings › Updates, where the Update button is.
     public struct Actions {
         public let target: AnyObject

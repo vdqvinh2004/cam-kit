@@ -273,13 +273,16 @@ struct SharedStructureTests {
     }
 }
 
-/// Quit is in Settings only for an app whose menu bar icon can be hidden; otherwise its menu bar menu holds Quit.
+/// Quit is in Settings only when an app's menu bar icon can be hidden, never in a document app.
 @MainActor @Test func settingsOffersQuitOnlyWhenTheMenuBarIconCanBeHidden() {
     let plain = CamAppSection(language: .constant(.system), launchAtLogin: .constant(false), launchHelp: "")
     let hideable = CamAppSection(language: .constant(.system), launchAtLogin: .constant(false), launchHelp: "",
                                  showInMenuBar: CamMenuBarChoice(appName: "CamFace", shown: .constant(true), quitNote: "", quit: {}))
+    let document = CamAppSection(language: .constant(.system), loginItem: CamLoginItem(status: { .notRegistered }),
+                                 launchHelp: "")
     #expect(!plain.offersQuit)
     #expect(hideable.offersQuit)
+    #expect(!document.offersQuit)
 }
 
 @Suite("Login item")
@@ -385,6 +388,30 @@ struct SharedStructureTests {
         CamMenus.installMainMenu(appName: "CamLid", actions: own)
         #expect(NSApp.windowsMenu === NSApp.mainMenu?.items.last?.submenu)
         CamLanguage.$override.withValue(false) { #expect(CamMenus.updateNote("2.0.0") == "update 2.0.0 available") }
+    }
+
+    @Test @available(macOS 14.4, *) func documentAppMenuItemsUseSharedLabelsAndActions() throws {
+        var calls: [String] = []
+        let commands = CamMenus.DocumentCommands(appName: "CamStudio", onAbout: { calls.append("about") },
+                                                 onCheckForUpdates: { calls.append("updates") },
+                                                 onSettings: { calls.append("settings") })
+        try CamLanguage.$override.withValue(false) {
+            let info = NSHostingMenu(rootView: commands.appInfoItems)
+            let settings = NSHostingMenu(rootView: commands.settingsItem)
+            info.update(); settings.update()
+            #expect(info.items.map(\.title) == ["About CamStudio", "Check for Updates…"])
+            let settingsItem = try #require(settings.items.first)
+            #expect(settingsItem.title == "Settings…" && settingsItem.keyEquivalent == ","
+                    && settingsItem.keyEquivalentModifierMask == .command)
+            for index in info.items.indices { info.performActionForItem(at: index) }
+            settings.performActionForItem(at: 0)
+        }
+        #expect(calls == ["about", "updates", "settings"])
+        CamLanguage.$override.withValue(true) {
+            let info = NSHostingMenu(rootView: commands.appInfoItems)
+            info.update()
+            #expect(info.items.map(\.title) == ["Giới thiệu CamStudio", "Kiểm tra cập nhật…"])
+        }
     }
 
     @Test func theUpdateDotKeepsATemplateWithItsLabel() throws {
