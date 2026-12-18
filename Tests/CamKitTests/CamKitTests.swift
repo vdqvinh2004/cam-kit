@@ -443,3 +443,17 @@ struct SharedStructureTests {
     try "try SMAppService.mainApp.register()   // camkit-exempt: test\n".write(to: file, atomically: true, encoding: .utf8)
     #expect(try run().0 == 0)
 }
+
+/// An app opened from Downloads before it was moved runs from a read-only copy: the Updates pane says how to fix that
+/// instead of only pointing at the releases page.
+@Test @MainActor func aTranslocatedAppIsToldToMoveIntoApplications() {
+    #expect(CamUpdatesView.isTranslocated("/private/var/folders/x/T/AppTranslocation/ABC/d/CamFace.app"))
+    #expect(!CamUpdatesView.isTranslocated("/Applications/CamFace.app"))
+    let snapshot = UpdateSnapshot(phase: .available, reason: "updateAvailable", version: "2.0.0")
+    func detail(_ translocated: Bool) -> String {
+        CamUpdatesView(identity: identity, snapshot: snapshot, canCheck: true, canInstall: false, installedVersion: "1.0.0",
+                       onCheck: {}, translocated: translocated).detail
+    }
+    #expect(detail(true).contains("Applications") && !detail(true).contains("releases page"))
+    #expect(detail(false).contains("releases page"))
+}

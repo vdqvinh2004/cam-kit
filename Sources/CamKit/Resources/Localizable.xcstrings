@@ -2,6 +2,16 @@
   "sourceLanguage": "en",
   "version": "1.0",
   "strings": {
+    "%@ %@ is running from a temporary copy macOS made of the download. Quit it, drag it into Applications, open it from there, then click Update.": {
+      "localizations": {
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ %@ đang chạy từ bản sao tạm macOS tạo ra từ file tải về. Hãy thoát app, kéo vào Applications, mở app từ đó rồi bấm Cập nhật."
+          }
+        }
+      }
+    },
     "%@ %@ is the newest published version.": {
       "localizations": {
         "vi": {

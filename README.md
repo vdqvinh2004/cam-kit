@@ -4,9 +4,10 @@ What every Cam Group app shares, the way Apple's apps share AppKit and SwiftUI: 
 the menus, launch at login, the About panel, and updates from GitHub releases. Used by [CamLid](https://github.com/vdqvinh2004/cam-lid),
 [CamNotch](https://github.com/vdqvinh2004/cam-notch) and [CamFace](https://github.com/vdqvinh2004/cam-face). The rules are in [DESIGN.md](DESIGN.md): CamKit is the standard every app follows,
 CamLid included. `scripts/check-source.sh Sources` checks an app's code and `scripts/check-app.sh App.app` a built app.
+`scripts/make-dmg.sh App.app App-<version>-macos-arm64.dmg` builds the drag-to-install disk image (needs `uv`).
 
 ```swift
-.package(url: "https://github.com/vdqvinh2004/cam-kit", exact: "0.9.0")
+.package(url: "https://github.com/vdqvinh2004/cam-kit", exact: "0.10.0")
 ```
 
 ```swift

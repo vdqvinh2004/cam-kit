@@ -165,6 +165,14 @@ Rules:
 4. The release-format tests in `Tests/CamKitTests` pin this contract. Changing one of their expectations is a contract
    change: follow rule 2.
 
+### First install: the disk image
+
+The zip is for the updater. People download the disk image, `<assetPrefix>-<version>-macos-arm64.dmg` with its `.sha256`,
+built by `scripts/make-dmg.sh <App.app> <out.dmg>` from the same signed app. It opens on a window with the app, an arrow
+and the Applications folder on the Cam Group background (`scripts/dmg/`). An app opened straight from Downloads runs from
+a read-only copy (App Translocation) that the updater cannot replace; a copy dragged to Applications can. Download
+buttons and README links point at the image; the release notes give its SHA-256 beside the zip's.
+
 ## New app checklist
 
 No Cam app, new or existing, is finished until each line holds. CamFace 1.2.0 missed the first four and looked

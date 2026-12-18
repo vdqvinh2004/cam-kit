@@ -35,16 +35,25 @@ public struct CamUpdatesView: View {
     let onCheck: () -> Void
     /// Called with `true` when the user agreed to what the install ends.
     let onInstall: (Bool) -> Void
+    /// The app runs from macOS's read-only copy of a download it was opened from before it was moved (App Translocation).
+    let translocated: Bool
     @State private var confirmingInstall = false
 
     public init(identity: CamAppIdentity, snapshot: UpdateSnapshot, canCheck: Bool, canInstall: Bool = false,
                 needsConsent: Bool = false, consent: UpdateConsent? = nil,
                 installedVersion: String = CamUpdatesView.bundleVersion,
                 describe: @escaping (_ reason: String, _ waiting: Bool) -> String? = { _, _ in nil },
-                checkBlockedHelp: String? = nil, onCheck: @escaping () -> Void, onInstall: @escaping (Bool) -> Void = { _ in }) {
+                checkBlockedHelp: String? = nil, onCheck: @escaping () -> Void, onInstall: @escaping (Bool) -> Void = { _ in },
+                translocated: Bool = CamUpdatesView.isTranslocated()) {
         self.identity = identity; self.snapshot = snapshot; self.canCheck = canCheck; self.canInstall = canInstall
         self.needsConsent = needsConsent && consent != nil; self.consent = consent; self.installedVersion = installedVersion
         self.describe = describe; self.checkBlockedHelp = checkBlockedHelp; self.onCheck = onCheck; self.onInstall = onInstall
+        self.translocated = translocated
+    }
+
+    /// macOS runs an app opened straight from Downloads from a read-only copy under this folder, which no update can replace.
+    nonisolated public static func isTranslocated(_ path: String = Bundle.main.bundlePath) -> Bool {
+        path.contains("/AppTranslocation/")
     }
 
     public static var bundleVersion: String {
@@ -187,7 +196,12 @@ public struct CamUpdatesView: View {
     private var availableDetail: String {
         let found = kitTextf("Version %@ is available; you have %@.", availableVersion, installedVersion)
         if isWaitingToInstall { return found + " " + (describe(snapshot.reason, true) ?? kitText("Installing waits until this clears.")) }
-        guard canInstall else { return kitTextf("%@ Download it from the releases page and replace the app.", found) }
+        guard canInstall else {
+            if translocated {
+                return kitTextf("%@ %@ is running from a temporary copy macOS made of the download. Quit it, drag it into Applications, open it from there, then click Update.", found, name)
+            }
+            return kitTextf("%@ Download it from the releases page and replace the app.", found)
+        }
         if needsConsent, let consent { return found + " " + consent.note }
         return kitTextf("%@ Click Update to download, check and install it. %@ restarts when the install is done.", found, name)
     }
